@@ -1,0 +1,10 @@
+{
+  "name": "Offline Exam System",
+  "short_name": "ExamApp",
+  "start_url": "./exam.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0f172a",
+  "icons": []
+}
