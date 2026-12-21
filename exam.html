@@ -3,159 +3,234 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Qormaata Barataa</title>
+  <title>Qormaata Barattootaa (Exam)</title>
   <link rel="manifest" href="manifest.json">
   <style>
     * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
     body {
-      margin: 0;
-      min-height: 100vh;
-      padding: 18px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #0f172a;
+      margin: 0; min-height: 100vh; padding: 18px; color: #0f172a;
       background:
-        radial-gradient(circle at 15% 20%, rgba(96, 165, 250, 0.35), transparent 42%),
-        radial-gradient(circle at 85% 80%, rgba(52, 211, 153, 0.25), transparent 45%),
-        linear-gradient(135deg, #0f172a 0%, #1e40af 55%, #0284c7 100%);
+        radial-gradient(circle at 12% 18%, rgba(56, 189, 248, 0.35), transparent 40%),
+        radial-gradient(circle at 88% 12%, rgba(167, 139, 250, 0.32), transparent 42%),
+        linear-gradient(135deg, #0f172a 0%, #1d4ed8 55%, #0ea5e9 100%);
     }
-    .box {
-      width: 100%;
-      max-width: 640px;
-      background: rgba(255, 255, 255, 0.95);
-      backdrop-filter: blur(12px);
-      border-radius: 20px;
-      padding: 26px;
-      box-shadow: 0 22px 48px rgba(2, 6, 23, 0.32);
+    .wrap { max-width: 780px; margin: auto; }
+    .card {
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: 18px; padding: 22px; margin-bottom: 16px;
+      box-shadow: 0 18px 40px rgba(2, 6, 23, 0.25);
     }
-    h2 { margin: 0 0 16px; text-align: center; color: #1e3a8a; }
+    h2, h3 { margin: 0 0 12px; color: #1e3a8a; }
     input, button {
-      width: 100%; padding: 12px 14px; margin: 8px 0;
-      border-radius: 12px; border: 1px solid #cbd5e1; font-size: 16px;
+      width: 100%; padding: 11px 12px; margin: 7px 0;
+      border-radius: 10px; border: 1px solid #cbd5e1; font-size: 15px;
     }
     button {
       background: linear-gradient(135deg, #2563eb, #1d4ed8);
       color: #fff; border: none; font-weight: 700; cursor: pointer;
     }
-    .opt {
-      background: #f8fafc; color: #0f172a; border: 2px solid #e2e8f0;
-      text-align: left; font-weight: 600;
-    }
-    .opt.active { background: #dbeafe; border-color: #2563eb; color: #1e3a8a; }
-    .bar {
-      display: flex; justify-content: space-between; font-weight: 700;
-      background: #eff6ff; color: #1e3a8a; padding: 10px 14px; border-radius: 12px; margin-bottom: 14px;
-    }
+    button:hover { filter: brightness(1.06); }
+    .btn-green { background: linear-gradient(135deg, #16a34a, #15803d); }
+    .btn-gray { background: #475569; }
     .hidden { display: none; }
-    #installBtn { background: linear-gradient(135deg, #16a34a, #15803d); display: none; }
+    .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .badge {
+      background: #eff6ff; color: #1e3a8a; padding: 6px 12px;
+      border-radius: 999px; font-weight: 700; font-size: 14px;
+    }
+    .opt {
+      display: block; padding: 12px 14px; margin: 8px 0;
+      border: 1.5px solid #cbd5e1; border-radius: 12px; cursor: pointer;
+      background: #fff; font-size: 15px;
+    }
+    .opt input { width: auto; margin-right: 10px; }
+    .nav { display: flex; gap: 10px; margin-top: 14px; }
+    .nav > button { flex: 1; }
+    .muted { color: #475569; font-size: 14px; }
   </style>
 </head>
 <body>
-<div class="box">
-  <button id="installBtn">Install App</button>
-
-  <div id="reg">
-    <h2 id="lbl_title">Galmee Qormaataa</h2>
-    <input id="name" placeholder="Maqaa Guutuu">
-    <input id="grade" placeholder="Kutaa (Grade)">
-    <input id="section" placeholder="Daree (Section)">
-    <input type="password" id="pass" placeholder="Password Qormaataa">
-    <button onclick="start()" id="lbl_start">Qormaata Jalqabi</button>
-  </div>
-
-  <div id="exam" class="hidden">
-    <div class="bar">
-      <span id="prog"></span>
-      <span id="timer"></span>
+  <div class="wrap">
+    <div id="startCard" class="card">
+      <h2>Galmee Barataa</h2>
+      <p class="muted">Maqaa, kutaa, daree fi password qormaataa (yoo jiraate) galchuun eegali.</p>
+      <input type="text" id="stuName" placeholder="Maqaa Guutuu">
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <input type="text" id="stuGrade" placeholder="Kutaa (Fkn: 10)" style="flex:1; min-width:140px;">
+        <input type="text" id="stuSection" placeholder="Daree (Fkn: A)" style="flex:1; min-width:140px;">
+      </div>
+      <input type="password" id="stuPass" placeholder="Password Qormaataa (yoo bulchaan kaa'e)">
+      <button onclick="startExam()">Qormaata Eegali</button>
+      <p id="statusMsg" class="muted"></p>
     </div>
-    <h3 id="qText" style="margin:0 0 12px;"></h3>
-    <div id="opts"></div>
-    <button onclick="nextQ()" id="lbl_next">Itti Aanu</button>
+
+    <div id="examCard" class="card hidden">
+      <div class="top">
+        <span class="badge" id="progressBadge">Gaaffii 1 / 1</span>
+        <span class="badge" id="timerBadge">30:00</span>
+      </div>
+      <h3 id="qText" style="margin-top:16px;"></h3>
+      <div id="optsBox"></div>
+      <div class="nav">
+        <button class="btn-gray" onclick="prevQ()">Duraa</button>
+        <button onclick="nextQ()">Itti Aanuu</button>
+        <button class="btn-green" onclick="submitExam()">Xumuri (Submit)</button>
+      </div>
+    </div>
+
+    <div id="resultCard" class="card hidden">
+      <h2>Bu'aa Qormaataa</h2>
+      <p id="resSummary" style="font-size:18px; font-weight:700; color:#1e3a8a;"></p>
+      <p class="muted">Deebii sirrii (answer key) asitti hin mul'atu. Bu'aan kee kuufameera.</p>
+      <button onclick="location.reload()">Fuula Jalqabaatti Deebi'i</button>
+    </div>
   </div>
 
-  <div id="done" class="hidden" style="text-align:center;">
-    <h2 id="lbl_done">Xumurameera!</h2>
-    <div id="scoreText" style="font-size:46px; font-weight:800; color:#16a34a; margin:12px 0;"></div>
-    <button onclick="location.reload()" id="lbl_back">Gara Jalqabaatti</button>
-  </div>
-</div>
+  <script>
+    const KEY = 'offline_exam_bank_v1';
+    let questions = [];
+    let answers = {};
+    let idx = 0;
+    let timerId = null;
+    let remainingSec = 1800;
+    let student = {};
 
-<script>
-  const KEY = 'offline_exam_bank_v1';
-  const TXT = {
-    om: { title: "Galmee Qormaataa", name: "Maqaa Guutuu", grade: "Kutaa", section: "Daree", pass: "Password Qormaataa", start: "Qormaata Jalqabi", next: "Itti Aanu", finish: "Xumuri", done: "Qormaanni Xumurameera!", back: "Gara Jalqabaatti", install: "Appicha Buufadhu" },
-    en: { title: "Exam Registration", name: "Full Name", grade: "Grade", section: "Section", pass: "Exam Password", start: "Start Exam", next: "Next", finish: "Submit", done: "Exam Completed!", back: "Back to Start", install: "Install App" }
-  };
-
-  let store = JSON.parse(localStorage.getItem(KEY) || '{}');
-  let t = TXT[store.lang] || TXT.om;
-  let idx = 0, score = 0, pick = null, left = 0, intv = null, student = {};
-
-  function applyLang() {
-    lbl_title.innerText = t.title;
-    name.placeholder = t.name; grade.placeholder = t.grade;
-    section.placeholder = t.section; pass.placeholder = t.pass;
-    lbl_start.innerText = t.start; lbl_done.innerText = t.done;
-    lbl_back.innerText = t.back; installBtn.innerText = t.install;
-  }
-
-  function start() {
-    store = JSON.parse(localStorage.getItem(KEY) || '{}');
-    t = TXT[store.lang] || TXT.om;
-    if (!store.questions || !store.questions.length) return alert("Gaaffileen hin jiran.");
-    if (!name.value.trim() || !grade.value.trim() || !section.value.trim()) return alert("Odeeffannoo guuti.");
-    if (store.examPass && pass.value.trim() !== store.examPass) return alert("Password qormaataa dogoggora.");
-
-    student = { name: name.value.trim(), grade: grade.value.trim(), section: section.value.trim() };
-    idx = 0; score = 0; left = (store.timer || 30) * 60;
-    reg.classList.add('hidden'); exam.classList.remove('hidden');
-    showQ();
-    intv = setInterval(() => {
-      const m = Math.floor(left / 60), s = left % 60;
-      timer.innerText = `${m}:${s < 10 ? '0' : ''}${s}`;
-      if (left-- <= 0) submitExam();
-    }, 1000);
-  }
-
-  function showQ() {
-    const item = store.questions[idx];
-    pick = null;
-    prog.innerText = `${idx + 1} / ${store.questions.length}`;
-    qText.innerText = item.q;
-    lbl_next.innerText = (idx === store.questions.length - 1) ? t.finish : t.next;
-    opts.innerHTML = '';
-    ['A', 'B', 'C', 'D'].forEach(k => {
-      const b = document.createElement('button');
-      b.className = 'opt';
-      b.innerText = `${k}. ${item.opts[k]}`;
-      b.onclick = () => {
-        document.querySelectorAll('.opt').forEach(x => x.classList.remove('active'));
-        b.classList.add('active');
-        pick = k;
+    function loadStore() {
+      const d = JSON.parse(localStorage.getItem(KEY) || '{}');
+      return {
+        examPass: d.examPass || '',
+        timer: d.timer || 30,
+        questions: Array.isArray(d.questions) ? d.questions : [],
+        results: Array.isArray(d.results) ? d.results : []
       };
-      opts.appendChild(b);
-    });
-  }
+    }
 
-  function nextQ() {
-    if (pick === store.questions[idx].ans) score++;
-    if (++idx < store.questions.length) showQ(); else submitExam();
-  }
+    async function getExamQuestions() {
+      const stored = loadStore();
+      if (stored.questions.length > 0) {
+        return stored.questions;
+      }
+      try {
+        const res = await fetch('./question.json', { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data) && data.length > 0) {
+            const raw = JSON.parse(localStorage.getItem(KEY) || '{}');
+            raw.questions = data;
+            localStorage.setItem(KEY, JSON.stringify(raw));
+            return data;
+          }
+        }
+      } catch (e) {
+        console.warn('question.json offline/fetch fallback:', e);
+      }
+      return [];
+    }
 
-  function submitExam() {
-    clearInterval(intv);
-    exam.classList.add('hidden'); done.classList.remove('hidden');
-    scoreText.innerText = `${score} / ${store.questions.length}`;
-    store.results = store.results || [];
-    store.results.push({ ...student, score, total: store.questions.length, date: new Date().toLocaleDateString() });
-    localStorage.setItem(KEY, JSON.stringify(store));
-  }
+    async function startExam() {
+      const name = document.getElementById('stuName').value.trim();
+      const grade = document.getElementById('stuGrade').value.trim();
+      const section = document.getElementById('stuSection').value.trim();
+      const pass = document.getElementById('stuPass').value.trim();
 
-  let promptEvt;
-  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); promptEvt = e; installBtn.style.display = 'block'; });
-  installBtn.onclick = () => { if (promptEvt) { promptEvt.prompt(); installBtn.style.display = 'none'; } };
-  applyLang();
-</script>
+      if (!name || !grade || !section) {
+        alert("Maaloo maqaa, kutaa fi daree guuti.");
+        return;
+      }
+
+      const store = loadStore();
+      if (store.examPass && pass !== store.examPass) {
+        alert("Password qormaataa dogoggora!");
+        return;
+      }
+
+      document.getElementById('statusMsg').innerText = "Gaaffilee fe'aa jira...";
+      questions = await getExamQuestions();
+      if (!questions.length) {
+        document.getElementById('statusMsg').innerText = "";
+        alert("Gaaffileen hin argamne! Admin irratti fe'i yookaan question.json mirkaneessi.");
+        return;
+      }
+
+      student = { name, grade, section };
+      answers = {};
+      idx = 0;
+      remainingSec = (parseInt(store.timer, 10) || 30) * 60;
+
+      document.getElementById('startCard').classList.add('hidden');
+      document.getElementById('examCard').classList.remove('hidden');
+      renderQ();
+      updateTimer();
+      timerId = setInterval(() => {
+        remainingSec--;
+        updateTimer();
+        if (remainingSec <= 0) submitExam();
+      }, 1000);
+    }
+
+    function updateTimer() {
+      const m = String(Math.floor(remainingSec / 60)).padStart(2, '0');
+      const s = String(remainingSec % 60).padStart(2, '0');
+      document.getElementById('timerBadge').innerText = `${m}:${s}`;
+    }
+
+    function renderQ() {
+      const q = questions[idx];
+      document.getElementById('progressBadge').innerText = `Gaaffii ${idx + 1} / ${questions.length}`;
+      document.getElementById('qText').innerText = `${idx + 1}. ${q.q}`;
+      const box = document.getElementById('optsBox');
+      const letters = ['A', 'B', 'C', 'D'];
+      box.innerHTML = letters.map(L => {
+        const val = (q.opts && q.opts[L]) ? q.opts[L] : '';
+        const checked = answers[idx] === L ? 'checked' : '';
+        return `<label class="opt"><input type="radio" name="opt" value="${L}" ${checked} onchange="selectAns('${L}')"><b>${L}.</b> ${val}</label>`;
+      }).join('');
+    }
+
+    function selectAns(L) {
+      answers[idx] = L;
+    }
+
+    function prevQ() {
+      if (idx > 0) { idx--; renderQ(); }
+    }
+
+    function nextQ() {
+      if (idx < questions.length - 1) { idx++; renderQ(); }
+    }
+
+    function submitExam() {
+      clearInterval(timerId);
+      let score = 0;
+      questions.forEach((q, i) => {
+        if (q.ans && answers[i] && answers[i].toUpperCase() === String(q.ans).toUpperCase()) {
+          score++;
+        }
+      });
+
+      const raw = JSON.parse(localStorage.getItem(KEY) || '{}');
+      raw.results = Array.isArray(raw.results) ? raw.results : [];
+      raw.results.push({
+        name: student.name,
+        grade: student.grade,
+        section: student.section,
+        score,
+        total: questions.length,
+        date: new Date().toLocaleString()
+      });
+      localStorage.setItem(KEY, JSON.stringify(raw));
+
+      document.getElementById('examCard').classList.add('hidden');
+      document.getElementById('resultCard').classList.remove('hidden');
+      document.getElementById('resSummary').innerText =
+        `${student.name} (${student.grade}${student.section}) — Qabxii: ${score} / ${questions.length}`;
+    }
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
 </body>
 </html>
