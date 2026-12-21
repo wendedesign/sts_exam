@@ -1,0 +1,42 @@
+import json
+
+questions = [
+    {
+        "id": 1,
+        "q": "Magaalaan Oromiyaa kami?",
+        "opts": {
+            "A": "Finfinnee",
+            "B": "Adaamaa",
+            "C": "Jimma",
+            "D": "Mattuu"
+        },
+        "ans": "A"
+    },
+    {
+        "id": 2,
+        "q": "Lagaan Abbayyaa eessatti argama?",
+        "opts": {
+            "A": "Keeniyaa",
+            "B": "Itoophiyaa",
+            "C": "Sudaan",
+            "D": "Ijipti"
+        },
+        "ans": "B"
+    },
+    {
+        "id": 3,
+        "q": "5 × 6 meeqa?",
+        "opts": {
+            "A": "25",
+            "B": "30",
+            "C": "35",
+            "D": "40"
+        },
+        "ans": "B"
+    }
+]
+
+with open("question.json", "w", encoding="utf-8") as f:
+    json.dump(questions, f, ensure_ascii=False, indent=2)
+
+print("Generated question.json")
