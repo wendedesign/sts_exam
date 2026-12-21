@@ -8,10 +8,7 @@
   <style>
     * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
     body {
-      margin: 0;
-      min-height: 100vh;
-      padding: 18px;
-      color: #0f172a;
+      margin: 0; min-height: 100vh; padding: 18px; color: #0f172a;
       background:
         radial-gradient(circle at 12% 18%, rgba(56, 189, 248, 0.35), transparent 40%),
         radial-gradient(circle at 88% 12%, rgba(167, 139, 250, 0.32), transparent 42%),
@@ -19,11 +16,8 @@
     }
     .wrap { max-width: 820px; margin: auto; }
     .card {
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(10px);
-      border-radius: 18px;
-      padding: 22px;
-      margin-bottom: 18px;
+      background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(10px);
+      border-radius: 18px; padding: 22px; margin-bottom: 18px;
       box-shadow: 0 18px 40px rgba(2, 6, 23, 0.25);
     }
     h2, h3 { margin: 0 0 12px; color: #1e3a8a; }
@@ -48,192 +42,244 @@
   </style>
 </head>
 <body>
-<div class="wrap">
-  <div id="loginCard" class="card">
-    <h2 id="t_loginTitle">Seensa Admin</h2>
-    <input type="password" id="loginPass" placeholder="Password (Default: admin123)">
-    <button onclick="login()" id="t_loginBtn">Seeni</button>
+  <div class="wrap">
+    <div id="loginCard" class="card">
+      <h2 id="t_loginTitle">Seensa Admin</h2>
+      <input type="password" id="loginPass" placeholder="Password (Default: admin123)">
+      <button onclick="login()" id="t_loginBtn">Seeni</button>
+    </div>
+
+    <div id="panel" class="hidden">
+      <div class="card top">
+        <h2 id="t_panelTitle" style="margin:0;">Bulchiinsa Qormaataa</h2>
+        <button class="btn-red" style="width:auto; padding:9px 16px; margin:0;" onclick="location.reload()" id="t_logout">Bahi</button>
+      </div>
+
+      <div class="card">
+        <h3 id="t_settings">Qindaa'ina</h3>
+        <div class="row">
+          <div>
+            <label id="t_langLbl">Qooqa (Language)</label>
+            <select id="lang" onchange="saveCfg()">
+              <option value="om">Afaan Oromoo</option>
+              <option value="en">English</option>
+            </select>
+          </div>
+          <div>
+            <label id="t_examPassLbl">Password Qormaataa</label>
+            <input type="text" id="examPass" placeholder="Fkn: 1234" onchange="saveCfg()">
+          </div>
+          <div>
+            <label id="t_timerLbl">Yeroo (Daqiiqaa)</label>
+            <input type="number" id="timer" min="1" value="30" onchange="saveCfg()">
+          </div>
+        </div>
+        <div class="row" style="margin-top:8px;">
+          <input type="password" id="newAdminPass" placeholder="Password Admin haaraa">
+          <button class="btn-green" onclick="changeAdminPass()" id="t_changePass">Password Admin Jijjiiri</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 id="t_qTitle">Gaaffilee Galchuu</h3>
+        <textarea id="bulkQ" rows="5" placeholder="Gaaffii | A | B | C | D (yookaan dhuma irratti | A)&#10;Fkn: Magaalaan Oromiyaa kami? | Finfinnee | Adaamaa | Jimma | Mattuu"></textarea>
+        <button onclick="addQ()" id="t_addQ">Gaaffilee Olkaa'i</button>
+
+        <h3 id="t_ansTitle" style="margin-top:16px;">Deebii Galchuu (Answer Key)</h3>
+        <textarea id="bulkAns" rows="3" placeholder="1,a 2,b 3,c 4,d"></textarea>
+        <button class="btn-green" onclick="applyAns()" id="t_addAns">Deebii Olkaa'i</button>
+
+        <div class="row">
+          <p id="qCount" style="margin:10px 0; font-weight:700; color:#1e3a8a;"></p>
+          <button class="btn-red" onclick="clearQ()" id="t_clearQ">Gaaffilee Haqi</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 id="t_resTitle">Bu'aa Barattootaa</h3>
+        <div class="row">
+          <button class="btn-green" onclick="exportCSV()" id="t_export">CSV Download Godhi</button>
+          <button class="btn-red" onclick="clearRes()" id="t_clearRes">Bu'aa Haqi</button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table id="resTable">
+            <thead><tr><th>Maqaa</th><th>Kutaa</th><th>Daree</th><th>Qabxii</th><th>Guyyaa</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <div id="panel" class="hidden">
-    <div class="card top">
-      <h2 id="t_panelTitle" style="margin:0;">Bulchiinsa Qormaataa</h2>
-      <button class="btn-red" style="width:auto; padding:9px 16px; margin:0;" onclick="location.reload()" id="t_logout">Bahi</button>
-    </div>
-
-    <div class="card">
-      <h3 id="t_settings">Qindaa'ina</h3>
-      <div class="row">
-        <div>
-          <label id="t_langLbl">Qooqa (Language)</label>
-          <select id="lang" onchange="saveCfg()">
-            <option value="om">Afaan Oromoo</option>
-            <option value="en">English</option>
-          </select>
-        </div>
-        <div>
-          <label id="t_examPassLbl">Password Qormaataa</label>
-          <input type="text" id="examPass" placeholder="Fkn: 1234" onchange="saveCfg()">
-        </div>
-        <div>
-          <label id="t_timerLbl">Yeroo (Daqiiqaa)</label>
-          <input type="number" id="timer" min="1" value="30" onchange="saveCfg()">
-        </div>
-      </div>
-
-      <div class="row" style="margin-top:8px;">
-        <input type="password" id="newAdminPass" placeholder="Password Admin haaraa">
-        <button class="btn-green" onclick="changeAdminPass()" id="t_changePass">Password Admin Jijjiiri</button>
-      </div>
-    </div>
-
-    <div class="card">
-      <h3 id="t_qTitle">Gaaffilee Galchuu</h3>
-      <textarea id="bulkQ" rows="5" placeholder="Gaaffii | A | B | C | D | Deebii&#10;Fkn: Magaalaan Oromiyaa kami? | Finfinnee | Adaamaa | Jimma | Mattuu | A"></textarea>
-      <button onclick="addQ()" id="t_addQ">Gaaffilee Olkaa'i</button>
-      <div class="row">
-        <p id="qCount" style="margin:10px 0; font-weight:700; color:#1e3a8a;"></p>
-        <button class="btn-red" onclick="clearQ()" id="t_clearQ">Gaaffilee Haqi</button>
-      </div>
-    </div>
-
-    <div class="card">
-      <h3 id="t_resTitle">Bu'aa Barattootaa</h3>
-      <div class="row">
-        <button class="btn-green" onclick="exportCSV()" id="t_export">CSV Download Godhi</button>
-        <button class="btn-red" onclick="clearRes()" id="t_clearRes">Bu'aa Haqi</button>
-      </div>
-      <div style="overflow-x:auto;">
-        <table id="resTable">
-          <thead><tr><th>Maqaa</th><th>Kutaa</th><th>Daree</th><th>Qabxii</th><th>Guyyaa</th></tr></thead>
-          <tbody></tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-</div>
-
-<script>
-  const KEY = 'offline_exam_bank_v1';
-  const TXT = {
-    om: {
-      loginTitle: "Seensa Admin", loginBtn: "Seeni", panelTitle: "Bulchiinsa Qormaataa",
-      logout: "Bahi", settings: "Qindaa'ina", langLbl: "Qooqa (Language)",
-      examPassLbl: "Password Qormaataa", timerLbl: "Yeroo (Daqiiqaa)",
-      changePass: "Password Admin Jijjiiri", qTitle: "Gaaffilee Galchuu",
-      addQ: "Gaaffilee Olkaa'i", clearQ: "Gaaffilee Haqi", resTitle: "Bu'aa Barattootaa",
-      export: "CSV Download Godhi", clearRes: "Bu'aa Haqi"
-    },
-    en: {
-      loginTitle: "Admin Login", loginBtn: "Login", panelTitle: "Exam Admin Panel",
-      logout: "Logout", settings: "Settings", langLbl: "Language",
-      examPassLbl: "Exam Password", timerLbl: "Timer (Minutes)",
-      changePass: "Change Admin Password", qTitle: "Import Questions",
-      addQ: "Save Questions", clearQ: "Clear Questions", resTitle: "Student Results",
-      export: "Download CSV", clearRes: "Clear Results"
-    }
-  };
-
-  function loadStore() {
-    const d = JSON.parse(localStorage.getItem(KEY) || '{}');
-    return {
-      adminPass: d.adminPass || 'admin123',
-      lang: d.lang || 'om',
-      examPass: d.examPass || '',
-      timer: d.timer || 30,
-      questions: d.questions || [],
-      results: d.results || []
-    };
-  }
-  function saveStore(d) { localStorage.setItem(KEY, JSON.stringify(d)); }
-
-  function applyLang(lang) {
-    const t = TXT[lang] || TXT.om;
-    Object.keys(t).forEach(k => {
-      const el = document.getElementById('t_' + k);
-      if (el) el.innerText = t[k];
-    });
-  }
-
-  function login() {
-    const d = loadStore();
-    if (document.getElementById('loginPass').value === d.adminPass) {
-      loginCard.classList.add('hidden');
-      panel.classList.remove('hidden');
-      render();
-    } else alert("Password dogoggora!");
-  }
-
-  function render() {
-    const d = loadStore();
-    lang.value = d.lang;
-    examPass.value = d.examPass;
-    timer.value = d.timer;
-    qCount.innerText = `Gaaffilee: ${d.questions.length}`;
-    applyLang(d.lang);
-    const tb = resTable.querySelector('tbody');
-    tb.innerHTML = d.results.map(r =>
-      `<tr><td>${r.name}</td><td>${r.grade}</td><td>${r.section}</td><td><b>${r.score}/${r.total}</b></td><td>${r.date}</td></tr>`
-    ).join('');
-  }
-
-  function saveCfg() {
-    const d = loadStore();
-    d.lang = lang.value;
-    d.examPass = examPass.value.trim();
-    d.timer = parseInt(timer.value, 10) || 30;
-    saveStore(d);
-    applyLang(d.lang);
-  }
-
-  function changeAdminPass() {
-    const p = newAdminPass.value.trim();
-    if (p.length < 4) return alert("Password qubee 4 ol haa ta'u.");
-    const d = loadStore();
-    d.adminPass = p;
-    saveStore(d);
-    newAdminPass.value = '';
-    alert("Password Admin jijjiirameera.");
-  }
-
-  function addQ() {
-    const lines = bulkQ.value.trim().split('\n').filter(Boolean);
-    const d = loadStore();
-    let n = 0;
-    lines.forEach(line => {
-      const p = line.split('|').map(x => x.trim());
-      if (p.length === 6) {
-        d.questions.push({ q: p[0], opts: { A: p[1], B: p[2], C: p[3], D: p[4] }, ans: p[5].toUpperCase() });
-        n++;
+  <script>
+    const KEY = 'offline_exam_bank_v1';
+    const TXT = {
+      om: {
+        loginTitle: "Seensa Admin", loginBtn: "Seeni", panelTitle: "Bulchiinsa Qormaataa",
+        logout: "Bahi", settings: "Qindaa'ina", langLbl: "Qooqa (Language)",
+        examPassLbl: "Password Qormaataa", timerLbl: "Yeroo (Daqiiqaa)",
+        changePass: "Password Admin Jijjiiri", qTitle: "Gaaffilee Galchuu",
+        addQ: "Gaaffilee Olkaa'i", ansTitle: "Deebii Galchuu (Answer Key)",
+        addAns: "Deebii Olkaa'i", clearQ: "Gaaffilee Haqi", resTitle: "Bu'aa Barattootaa",
+        export: "CSV Download Godhi", clearRes: "Bu'aa Haqi"
+      },
+      en: {
+        loginTitle: "Admin Login", loginBtn: "Login", panelTitle: "Exam Admin Panel",
+        logout: "Logout", settings: "Settings", langLbl: "Language",
+        examPassLbl: "Exam Password", timerLbl: "Timer (Minutes)",
+        changePass: "Change Admin Password", qTitle: "Import Questions",
+        addQ: "Save Questions", ansTitle: "Import Answer Key",
+        addAns: "Save Answer Key", clearQ: "Clear Questions", resTitle: "Student Results",
+        export: "Download CSV", clearRes: "Clear Results"
       }
-    });
-    saveStore(d);
-    bulkQ.value = '';
-    render();
-    alert(`Gaaffilee ${n} dabalameera.`);
-  }
+    };
 
-  function clearQ() {
-    if (!confirm("Gaaffilee haquu?")) return;
-    const d = loadStore(); d.questions = []; saveStore(d); render();
-  }
+    function loadStore() {
+      const d = JSON.parse(localStorage.getItem(KEY) || '{}');
+      return {
+        adminPass: d.adminPass || 'admin123',
+        lang: d.lang || 'om',
+        examPass: d.examPass || '',
+        timer: d.timer || 30,
+        questions: d.questions || [],
+        results: d.results || []
+      };
+    }
 
-  function exportCSV() {
-    const d = loadStore();
-    let csv = "Name,Grade,Section,Score,Total,Date\n";
-    d.results.forEach(r => csv += `"${r.name}","${r.grade}","${r.section}",${r.score},${r.total},"${r.date}"\n`);
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
-    a.download = 'results.csv';
-    a.click();
-  }
+    function saveStore(d) {
+      localStorage.setItem(KEY, JSON.stringify(d));
+    }
 
-  function clearRes() {
-    if (!confirm("Bu'aa haquu?")) return;
-    const d = loadStore(); d.results = []; saveStore(d); render();
-  }
+    function applyLang(lang) {
+      const t = TXT[lang] || TXT.om;
+      Object.keys(t).forEach(k => {
+        const el = document.getElementById('t_' + k);
+        if (el) el.innerText = t[k];
+      });
+    }
 
-  applyLang(loadStore().lang);
-</script>
+    function login() {
+      const d = loadStore();
+      const inputPass = document.getElementById('loginPass').value;
+      if (inputPass === d.adminPass) {
+        document.getElementById('loginCard').classList.add('hidden');
+        document.getElementById('panel').classList.remove('hidden');
+        render();
+      } else {
+        alert("Password dogoggora!");
+      }
+    }
+
+    function render() {
+      const d = loadStore();
+      document.getElementById('lang').value = d.lang;
+      document.getElementById('examPass').value = d.examPass;
+      document.getElementById('timer').value = d.timer;
+      document.getElementById('qCount').innerText = `Gaaffilee: ${d.questions.length}`;
+      applyLang(d.lang);
+      const tb = document.querySelector('#resTable tbody');
+      tb.innerHTML = d.results.map(r =>
+        `<tr><td>${r.name}</td><td>${r.grade}</td><td>${r.section}</td><td><b>${r.score}/${r.total}</b></td><td>${r.date}</td></tr>`
+      ).join('');
+    }
+
+    function saveCfg() {
+      const d = loadStore();
+      d.lang = document.getElementById('lang').value;
+      d.examPass = document.getElementById('examPass').value.trim();
+      d.timer = parseInt(document.getElementById('timer').value, 10) || 30;
+      saveStore(d);
+      applyLang(d.lang);
+    }
+
+    function changeAdminPass() {
+      const p = document.getElementById('newAdminPass').value.trim();
+      if (p.length < 4) return alert("Password qubee 4 ol haa ta'u.");
+      const d = loadStore();
+      d.adminPass = p;
+      saveStore(d);
+      document.getElementById('newAdminPass').value = '';
+      alert("Password Admin jijjiirameera.");
+    }
+
+    function addQ() {
+      const lines = document.getElementById('bulkQ').value.trim().split('\n').filter(Boolean);
+      const d = loadStore();
+      let n = 0;
+      lines.forEach(line => {
+        const p = line.split('|').map(x => x.trim());
+        if (p.length === 5) {
+          d.questions.push({
+            q: p[0],
+            opts: { A: p[1], B: p[2], C: p[3], D: p[4] },
+            ans: ''
+          });
+          n++;
+        } else if (p.length === 6) {
+          d.questions.push({
+            q: p[0],
+            opts: { A: p[1], B: p[2], C: p[3], D: p[4] },
+            ans: p[5].toUpperCase()
+          });
+          n++;
+        }
+      });
+      saveStore(d);
+      document.getElementById('bulkQ').value = '';
+      render();
+      alert(`Gaaffilee ${n} dabalameera.`);
+    }
+
+    function applyAns() {
+      const raw = document.getElementById('bulkAns').value.trim();
+      if (!raw) return alert("Deebii galchi (Fkn: 1,a 2,b 3,c).");
+      const d = loadStore();
+      const tokens = raw.split(/[\s;]+/).filter(Boolean);
+      let updated = 0;
+      tokens.forEach(tok => {
+        const m = tok.match(/^(\d+)\s*[,:=-]\s*([a-dA-D])$/);
+        if (!m) return;
+        const idx = parseInt(m[1], 10) - 1;
+        const ans = m[2].toUpperCase();
+        if (d.questions[idx]) {
+          d.questions[idx].ans = ans;
+          updated++;
+        }
+      });
+      saveStore(d);
+      render();
+      alert(`Deebii gaaffilee ${updated} irratti olkaa'ameera.`);
+    }
+
+    function clearQ() {
+      if (!confirm("Gaaffilee haquu?")) return;
+      const d = loadStore();
+      d.questions = [];
+      saveStore(d);
+      render();
+    }
+
+    function exportCSV() {
+      const d = loadStore();
+      let csv = "Name,Grade,Section,Score,Total,Date\n";
+      d.results.forEach(r => {
+        csv += `"${r.name}","${r.grade}","${r.section}",${r.score},${r.total},"${r.date}"\n`;
+      });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+      a.download = 'results.csv';
+      a.click();
+    }
+
+    function clearRes() {
+      if (!confirm("Bu'aa haquu?")) return;
+      const d = loadStore();
+      d.results = [];
+      saveStore(d);
+      render();
+    }
+
+    applyLang(loadStore().lang);
+  </script>
 </body>
 </html>
