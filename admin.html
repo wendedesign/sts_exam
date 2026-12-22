@@ -30,12 +30,15 @@
       color: #fff; border: none; font-weight: 700; cursor: pointer;
     }
     button:hover { filter: brightness(1.06); }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-green { background: linear-gradient(135deg, #16a34a, #15803d); }
     .btn-red { background: linear-gradient(135deg, #dc2626, #b91c1c); }
+    .btn-slate { background: linear-gradient(135deg, #475569, #334155); }
     .row { display: flex; gap: 10px; flex-wrap: wrap; }
     .row > * { flex: 1; min-width: 180px; }
     .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .hidden { display: none; }
+    .status { font-size: 13px; color: #334155; margin-top: 6px; font-weight: 600; }
     table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
     th, td { border: 1px solid #cbd5e1; padding: 8px; text-align: left; }
     th { background: #eff6ff; color: #1e3a8a; }
@@ -78,6 +81,11 @@
           <input type="password" id="newAdminPass" placeholder="Password Admin haaraa">
           <button class="btn-green" onclick="changeAdminPass()" id="t_changePass">Password Admin Jijjiiri</button>
         </div>
+        <div class="row" style="margin-top:8px;">
+          <button id="publishBtn" onclick="publishToGitHub(false)">Amma Maxxansi (question.json)</button>
+          <button class="btn-slate" onclick="resetGhToken()">Token GitHub Jijjiiri / Haqi</button>
+        </div>
+        <div id="syncStatus" class="status">Haala GitHub: Hin maxxansamne.</div>
       </div>
 
       <div class="card">
@@ -103,7 +111,9 @@
         </div>
         <div style="overflow-x:auto;">
           <table id="resTable">
-            <thead><tr><th>Maqaa</th><th>Kutaa</th><th>Daree</th><th>Qabxii</th><th>Guyyaa</th></tr></thead>
+            <thead>
+              <tr><th>Maqaa</th><th>Kutaa</th><th>Daree</th><th>Qabxii</th><th>Guyyaa</th></tr>
+            </thead>
             <tbody></tbody>
           </table>
         </div>
@@ -113,6 +123,14 @@
 
   <script>
     const KEY = 'offline_exam_bank_v1';
+    const GH_CFG = {
+      owner: 'wendedesign',
+      repo: 'sts_exam',
+      branch: 'main',
+      path: 'question.json',
+      tokenKey: 'sts_gh_token_v1'
+    };
+
     const TXT = {
       om: {
         loginTitle: "Seensa Admin", loginBtn: "Seeni", panelTitle: "Bulchiinsa Qormaataa",
@@ -120,8 +138,8 @@
         examPassLbl: "Password Qormaataa", timerLbl: "Yeroo (Daqiiqaa)",
         changePass: "Password Admin Jijjiiri", qTitle: "Gaaffilee Galchuu",
         addQ: "Gaaffilee Olkaa'i", ansTitle: "Deebii Galchuu (Answer Key)",
-        addAns: "Deebii Olkaa'i", clearQ: "Gaaffilee Haqi", resTitle: "Bu'aa Barattootaa",
-        export: "CSV Download Godhi", clearRes: "Bu'aa Haqi"
+        addAns: "Deebii Olkaa'i", clearQ: "Gaaffilee Haqi",
+        resTitle: "Bu'aa Barattootaa", export: "CSV Download Godhi", clearRes: "Bu'aa Haqi"
       },
       en: {
         loginTitle: "Admin Login", loginBtn: "Login", panelTitle: "Exam Admin Panel",
@@ -129,8 +147,8 @@
         examPassLbl: "Exam Password", timerLbl: "Timer (Minutes)",
         changePass: "Change Admin Password", qTitle: "Import Questions",
         addQ: "Save Questions", ansTitle: "Import Answer Key",
-        addAns: "Save Answer Key", clearQ: "Clear Questions", resTitle: "Student Results",
-        export: "Download CSV", clearRes: "Clear Results"
+        addAns: "Save Answer Key", clearQ: "Clear Questions",
+        resTitle: "Student Results", export: "Download CSV", clearRes: "Clear Results"
       }
     };
 
@@ -148,6 +166,99 @@
 
     function saveStore(d) {
       localStorage.setItem(KEY, JSON.stringify(d));
+    }
+
+    function setSyncStatus(msg) {
+      const el = document.getElementById('syncStatus');
+      if (el) el.innerText = msg;
+    }
+
+    function getGhToken(askIfMissing = true) {
+      let t = (localStorage.getItem(GH_CFG.tokenKey) || '').trim();
+      if (!t && askIfMissing) {
+        t = (prompt('GitHub Fine-grained PAT (Contents: Read & write) galchi:') || '').trim();
+        if (t) localStorage.setItem(GH_CFG.tokenKey, t);
+      }
+      return t;
+    }
+
+    function resetGhToken() {
+      localStorage.removeItem(GH_CFG.tokenKey);
+      const t = getGhToken(true);
+      setSyncStatus(t ? 'Token GitHub haaromfameera.' : 'Token GitHub haqameera.');
+    }
+
+    function toBase64Utf8(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+
+    async function publishToGitHub(silent = false) {
+      const btn = document.getElementById('publishBtn');
+      const token = getGhToken(!silent);
+      if (!token) {
+        setSyncStatus('Haala GitHub: Token hin galle (question.json hin haaromne).');
+        if (!silent) alert('Token GitHub galchi.');
+        return;
+      }
+
+      if (btn) btn.disabled = true;
+      setSyncStatus('Haala GitHub: Gara question.json maxxansaa jira...');
+
+      try {
+        const d = loadStore();
+        const payload = {
+          version: Date.now(),
+          updatedAt: new Date().toISOString(),
+          lang: d.lang,
+          examPass: d.examPass,
+          timer: d.timer,
+          questions: d.questions
+        };
+
+        const apiUrl = `https://api.github.com/repos/${GH_CFG.owner}/${GH_CFG.repo}/contents/${GH_CFG.path}`;
+        const headers = {
+          'Authorization': `Bearer ${token}`,
+          'Accept': 'application/vnd.github+json',
+          'Content-Type': 'application/json'
+        };
+
+        let sha = null;
+        const getRes = await fetch(`${apiUrl}?ref=${GH_CFG.branch}`, { headers, cache: 'no-store' });
+        if (getRes.ok) {
+          const cur = await getRes.json();
+          sha = cur.sha;
+        }
+
+        const body = {
+          message: `Publish question.json (${d.questions.length} Qs)`,
+          content: toBase64Utf8(JSON.stringify(payload, null, 2)),
+          branch: GH_CFG.branch
+        };
+        if (sha) body.sha = sha;
+
+        const putRes = await fetch(apiUrl, {
+          method: 'PUT',
+          headers,
+          body: JSON.stringify(body)
+        });
+
+        if (!putRes.ok) {
+          const errText = await putRes.text();
+          throw new Error(`${putRes.status}: ${errText}`);
+        }
+
+        const stamp = new Date().toLocaleTimeString();
+        setSyncStatus(`Haala GitHub: Maxxanfameera (${d.questions.length} Qs, ${stamp}).`);
+        if (!silent) alert('Gaaffileen gara question.json (GitHub) maxxanfamaniiru!');
+      } catch (err) {
+        setSyncStatus(`Haala GitHub: Dogoggora (${err.message}).`);
+        if (!silent) alert(`Publish kufe: ${err.message}`);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
     }
 
     function applyLang(lang) {
@@ -190,6 +301,7 @@
       d.timer = parseInt(document.getElementById('timer').value, 10) || 30;
       saveStore(d);
       applyLang(d.lang);
+      publishToGitHub(true);
     }
 
     function changeAdminPass() {
@@ -209,18 +321,10 @@
       lines.forEach(line => {
         const p = line.split('|').map(x => x.trim());
         if (p.length === 5) {
-          d.questions.push({
-            q: p[0],
-            opts: { A: p[1], B: p[2], C: p[3], D: p[4] },
-            ans: ''
-          });
+          d.questions.push({ q: p[0], opts: { A: p[1], B: p[2], C: p[3], D: p[4] }, ans: '' });
           n++;
         } else if (p.length === 6) {
-          d.questions.push({
-            q: p[0],
-            opts: { A: p[1], B: p[2], C: p[3], D: p[4] },
-            ans: p[5].toUpperCase()
-          });
+          d.questions.push({ q: p[0], opts: { A: p[1], B: p[2], C: p[3], D: p[4] }, ans: p[5].toUpperCase() });
           n++;
         }
       });
@@ -228,6 +332,7 @@
       document.getElementById('bulkQ').value = '';
       render();
       alert(`Gaaffilee ${n} dabalameera.`);
+      publishToGitHub(true);
     }
 
     function applyAns() {
@@ -241,14 +346,12 @@
         if (!m) return;
         const idx = parseInt(m[1], 10) - 1;
         const ans = m[2].toUpperCase();
-        if (d.questions[idx]) {
-          d.questions[idx].ans = ans;
-          updated++;
-        }
+        if (d.questions[idx]) { d.questions[idx].ans = ans; updated++; }
       });
       saveStore(d);
       render();
       alert(`Deebii gaaffilee ${updated} irratti olkaa'ameera.`);
+      publishToGitHub(true);
     }
 
     function clearQ() {
@@ -257,6 +360,7 @@
       d.questions = [];
       saveStore(d);
       render();
+      publishToGitHub(true);
     }
 
     function exportCSV() {
