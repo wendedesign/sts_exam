@@ -14,7 +14,7 @@
         radial-gradient(circle at 88% 12%, rgba(167, 139, 250, 0.32), transparent 42%),
         linear-gradient(135deg, #0f172a 0%, #1d4ed8 55%, #0ea5e9 100%);
     }
-    .wrap { max-width: 820px; margin: auto; }
+    .wrap { max-width: 880px; margin: auto; }
     .card {
       background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(10px);
       border-radius: 18px; padding: 22px; margin-bottom: 18px;
@@ -34,11 +34,28 @@
     .btn-green { background: linear-gradient(135deg, #16a34a, #15803d); }
     .btn-red { background: linear-gradient(135deg, #dc2626, #b91c1c); }
     .btn-slate { background: linear-gradient(135deg, #475569, #334155); }
-    .row { display: flex; gap: 10px; flex-wrap: wrap; }
-    .row > * { flex: 1; min-width: 180px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .row > * { flex: 1; min-width: 160px; }
     .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .hidden { display: none; }
     .status { font-size: 13px; color: #334155; margin-top: 6px; font-weight: 600; }
+    .chip-list { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #eff6ff; color: #1e3a8a; border: 1px solid #bfdbfe;
+      padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 700;
+    }
+    .chip button {
+      width: auto; margin: 0; padding: 2px 7px; border-radius: 999px;
+      background: #dc2626; font-size: 12px;
+    }
+    .check-grid { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0 12px; }
+    .check-item {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #f8fafc; border: 1px solid #cbd5e1;
+      padding: 8px 12px; border-radius: 10px; font-size: 14px; cursor: pointer;
+    }
+    .check-item input { width: auto; margin: 0; }
     table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
     th, td { border: 1px solid #cbd5e1; padding: 8px; text-align: left; }
     th { background: #eff6ff; color: #1e3a8a; }
@@ -90,7 +107,26 @@
       </div>
 
       <div class="card">
+        <h3>Gosa Barnootaa (Subjects)</h3>
+        <div class="row">
+          <input type="text" id="newSubjectName" placeholder="Maqaa Gosa Barnootaa (Fkn: Mathematics, Biology)">
+          <button class="btn-green" onclick="addSubject()">Gosa Barnootaa Dabal</button>
+        </div>
+        <div id="subjectChips" class="chip-list"></div>
+      </div>
+
+      <div class="card">
         <h3 id="t_qTitle">Gaaffilee Galchuu</h3>
+        <div class="row">
+          <div>
+            <label>Gosa Barnootaa Filadhu</label>
+            <select id="qSubjectSelect" onchange="onSubjectChange()"></select>
+          </div>
+          <div>
+            <p id="qCount" style="margin:24px 0 0; font-weight:700; color:#1e3a8a;"></p>
+          </div>
+        </div>
+
         <textarea id="bulkQ" rows="5" placeholder="Gaaffii | A | B | C | D (yookaan dhuma irratti | A)&#10;Fkn: Magaalaan Oromiyaa kami? | Finfinnee | Adaamaa | Jimma | Mattuu"></textarea>
         <button onclick="addQ()" id="t_addQ">Gaaffilee Olkaa'i</button>
 
@@ -99,8 +135,30 @@
         <button class="btn-green" onclick="applyAns()" id="t_addAns">Deebii Olkaa'i</button>
 
         <div class="row">
-          <p id="qCount" style="margin:10px 0; font-weight:700; color:#1e3a8a;"></p>
-          <button class="btn-red" onclick="clearQ()" id="t_clearQ">Gaaffilee Haqi</button>
+          <button class="btn-red" onclick="clearQ()" id="t_clearQ">Gaaffilee Gosa Kanaa Haqi</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Eeyyama Gosa Barnootaa Barataaf Kennuu (Student Access)</h3>
+        <p class="status" style="margin-bottom:8px;">
+          Barataan kutaa/daree ykn maqaa isaatiin gosa barnootaa kam akka qoramu asitti eeyyami.
+        </p>
+        <div class="row">
+          <input type="text" id="permName" placeholder="Maqaa Barataa (ykn * hundaaf)">
+          <input type="text" id="permGrade" placeholder="Kutaa (Fkn: 10)">
+          <input type="text" id="permSection" placeholder="Daree (Fkn: A)">
+        </div>
+        <div id="permSubjectChecks" class="check-grid"></div>
+        <button class="btn-green" onclick="saveStudentPermission()">Eeyyama Kuusi / Haaromsi</button>
+
+        <div style="overflow-x:auto;">
+          <table id="permTable">
+            <thead>
+              <tr><th>Barataa</th><th>Kutaa</th><th>Daree</th><th>Gosa Eeyyamame</th><th>Gocha</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
         </div>
       </div>
 
@@ -113,7 +171,7 @@
         <div style="overflow-x:auto;">
           <table id="resTable">
             <thead>
-              <tr><th>Maqaa</th><th>Kutaa</th><th>Daree</th><th>Qabxii</th><th>Guyyaa</th></tr>
+              <tr><th>Maqaa</th><th>Kutaa</th><th>Daree</th><th>Gosa</th><th>Qabxii</th><th>Guyyaa</th></tr>
             </thead>
             <tbody></tbody>
           </table>
@@ -142,7 +200,7 @@
         examPassLbl: "Password Qormaataa", timerLbl: "Yeroo (Daqiiqaa)",
         changePass: "Password Admin Jijjiiri", qTitle: "Gaaffilee Galchuu",
         addQ: "Gaaffilee Olkaa'i", ansTitle: "Deebii Galchuu (Answer Key)",
-        addAns: "Deebii Olkaa'i", clearQ: "Gaaffilee Haqi",
+        addAns: "Deebii Olkaa'i", clearQ: "Gaaffilee Gosa Kanaa Haqi",
         resTitle: "Bu'aa Barattootaa", export: "CSV Download Godhi", clearRes: "Bu'aa Haqi"
       },
       en: {
@@ -151,25 +209,59 @@
         examPassLbl: "Exam Password", timerLbl: "Timer (Minutes)",
         changePass: "Change Admin Password", qTitle: "Import Questions",
         addQ: "Save Questions", ansTitle: "Import Answer Key",
-        addAns: "Save Answer Key", clearQ: "Clear Questions",
+        addAns: "Save Answer Key", clearQ: "Clear Subject Questions",
         resTitle: "Student Results", export: "Download CSV", clearRes: "Clear Results"
       }
     };
 
-    function loadStore() {
-      const d = JSON.parse(localStorage.getItem(KEY) || '{}');
+    function normalizeStore(d) {
+      const subjects = Array.isArray(d.subjects) && d.subjects.length
+        ? d.subjects
+        : ['General'];
+
+      const questionsBySubject = (d.questionsBySubject && typeof d.questionsBySubject === 'object')
+        ? { ...d.questionsBySubject }
+        : {};
+
+      // Backward compatibility: yoo d.questions duraan jiraate gara subject jalqabaatti dabarsi
+      if (Array.isArray(d.questions) && d.questions.length && !questionsBySubject[subjects[0]]) {
+        questionsBySubject[subjects[0]] = d.questions;
+      }
+
+      subjects.forEach(sub => {
+        if (!Array.isArray(questionsBySubject[sub])) questionsBySubject[sub] = [];
+      });
+
+      const currentSubject = subjects.includes(d.currentSubject) ? d.currentSubject : subjects[0];
+      const permissions = Array.isArray(d.permissions) ? d.permissions : [];
+      const results = Array.isArray(d.results) ? d.results : [];
+
       return {
         adminPass: d.adminPass || 'admin123',
         lang: d.lang || 'om',
         examPass: d.examPass || '',
         timer: d.timer || 30,
-        questions: d.questions || [],
-        results: d.results || []
+        subjects,
+        currentSubject,
+        questionsBySubject,
+        questions: questionsBySubject[currentSubject] || [],
+        permissions,
+        results
       };
     }
 
+    function loadStore() {
+      const raw = JSON.parse(localStorage.getItem(KEY) || '{}');
+      return normalizeStore(raw);
+    }
+
     function saveStore(d, reason = 'update') {
-      const payload = { ...d, updatedAt: Date.now() };
+      const norm = normalizeStore(d);
+      const payload = {
+        ...norm,
+        questions: norm.questionsBySubject[norm.currentSubject] || [],
+        updatedAt: Date.now()
+      };
       localStorage.setItem(KEY, JSON.stringify(payload));
       if (syncChannel) {
         syncChannel.postMessage({ type: 'EXAM_BANK_UPDATED', reason, updatedAt: payload.updatedAt });
@@ -177,13 +269,18 @@
     }
 
     function buildPublishPayload(d) {
+      const norm = normalizeStore(d);
       return {
         version: Date.now(),
         updatedAt: new Date().toISOString(),
-        lang: d.lang,
-        examPass: d.examPass,
-        timer: d.timer,
-        questions: d.questions
+        lang: norm.lang,
+        examPass: norm.examPass,
+        timer: norm.timer,
+        subjects: norm.subjects,
+        currentSubject: norm.currentSubject,
+        questionsBySubject: norm.questionsBySubject,
+        permissions: norm.permissions,
+        questions: norm.questionsBySubject[norm.currentSubject] || []
       };
     }
 
@@ -241,6 +338,8 @@
       try {
         const d = loadStore();
         const payload = buildPublishPayload(d);
+        const totalQs = Object.values(payload.questionsBySubject)
+          .reduce((sum, arr) => sum + (Array.isArray(arr) ? arr.length : 0), 0);
 
         const apiUrl = `https://api.github.com/repos/${GH_CFG.owner}/${GH_CFG.repo}/contents/${GH_CFG.path}`;
         const headers = {
@@ -257,7 +356,7 @@
         }
 
         const body = {
-          message: `Publish question.json (${d.questions.length} Qs)`,
+          message: `Publish question.json (${payload.subjects.length} subjects, ${totalQs} Qs)`,
           content: toBase64Utf8(JSON.stringify(payload, null, 2)),
           branch: GH_CFG.branch
         };
@@ -275,11 +374,11 @@
         }
 
         const stamp = new Date().toLocaleTimeString();
-        setSyncStatus(`Haala GitHub: Maxxanfameera (${d.questions.length} Qs, ${stamp}).`);
+        setSyncStatus(`Haala GitHub: Maxxanfameera (${payload.subjects.length} subjects, ${totalQs} Qs, ${stamp}).`);
         if (syncChannel) {
           syncChannel.postMessage({ type: 'GITHUB_PUBLISHED', version: payload.version });
         }
-        if (!silent) alert('Gaaffileen gara question.json (GitHub) maxxanfamaniiru!');
+        if (!silent) alert('Gaaffileen gosa barnootaa hundaaf gara question.json maxxanfamaniiru!');
       } catch (err) {
         setSyncStatus(`Haala GitHub: Dogoggora (${err.message}).`);
         if (!silent) alert(`Publish kufe: ${err.message}`);
@@ -308,17 +407,136 @@
       }
     }
 
+    function addSubject() {
+      const input = document.getElementById('newSubjectName');
+      const name = (input.value || '').trim();
+      if (!name) return alert("Maqaa gosa barnootaa galchi.");
+
+      const d = loadStore();
+      const exists = d.subjects.some(s => s.toLowerCase() === name.toLowerCase());
+      if (exists) return alert("Gosti barnootaa kun duraan jira.");
+
+      d.subjects.push(name);
+      d.questionsBySubject[name] = [];
+      d.currentSubject = name;
+      saveStore(d, 'subject_added');
+      input.value = '';
+      render();
+      publishToGitHub(true);
+    }
+
+    function removeSubject(name) {
+      const d = loadStore();
+      if (d.subjects.length <= 1) return alert("Gosti barnootaa yoo xiqqaate tokko hafuu qaba.");
+      if (!confirm(`Gosa barnootaa "${name}" fi gaaffilee isaa haquu?`)) return;
+
+      d.subjects = d.subjects.filter(s => s !== name);
+      delete d.questionsBySubject[name];
+      d.permissions = d.permissions.map(p => ({
+        ...p,
+        allowedSubjects: (p.allowedSubjects || []).filter(s => s !== name)
+      }));
+      if (d.currentSubject === name) d.currentSubject = d.subjects[0];
+      saveStore(d, 'subject_removed');
+      render();
+      publishToGitHub(true);
+    }
+
+    function onSubjectChange() {
+      const sel = document.getElementById('qSubjectSelect');
+      const d = loadStore();
+      d.currentSubject = sel.value;
+      saveStore(d, 'subject_switched');
+      renderSubjectMeta(d);
+    }
+
+    function renderSubjectMeta(d) {
+      const sub = d.currentSubject;
+      const qs = d.questionsBySubject[sub] || [];
+      document.getElementById('qCount').innerText = `Gaaffilee (${sub}): ${qs.length}`;
+    }
+
     function render() {
       const d = loadStore();
       document.getElementById('lang').value = d.lang;
       document.getElementById('examPass').value = d.examPass;
       document.getElementById('timer').value = d.timer;
-      document.getElementById('qCount').innerText = `Gaaffilee: ${d.questions.length}`;
       applyLang(d.lang);
-      const tb = document.querySelector('#resTable tbody');
-      tb.innerHTML = d.results.map(r =>
-        `<tr><td>${r.name}</td><td>${r.grade}</td><td>${r.section}</td><td><b>${r.score}/${r.total}</b></td><td>${r.date}</td></tr>`
+
+      // Subject chips
+      const chips = document.getElementById('subjectChips');
+      chips.innerHTML = d.subjects.map(sub => {
+        const cnt = (d.questionsBySubject[sub] || []).length;
+        const active = sub === d.currentSubject ? 'style="border-color:#1d4ed8; background:#dbeafe;"' : '';
+        return `<span class="chip" ${active}>${sub} (${cnt}) <button onclick="removeSubject('${sub.replace(/'/g, "\\'")}')">×</button></span>`;
+      }).join('');
+
+      // Question subject dropdown
+      const sel = document.getElementById('qSubjectSelect');
+      sel.innerHTML = d.subjects.map(sub =>
+        `<option value="${sub}" ${sub === d.currentSubject ? 'selected' : ''}>${sub}</option>`
       ).join('');
+      renderSubjectMeta(d);
+
+      // Permission checkboxes
+      const checks = document.getElementById('permSubjectChecks');
+      checks.innerHTML = d.subjects.map(sub =>
+        `<label class="check-item"><input type="checkbox" class="perm-sub-cb" value="${sub}"> ${sub}</label>`
+      ).join('');
+
+      // Permissions table
+      const ptb = document.querySelector('#permTable tbody');
+      ptb.innerHTML = d.permissions.map((p, i) => {
+        const subsText = (p.allowedSubjects || []).join(', ') || 'Homaa';
+        return `<tr>
+          <td>${p.name || '*'}</td>
+          <td>${p.grade || '*'}</td>
+          <td>${p.section || '*'}</td>
+          <td><b>${subsText}</b></td>
+          <td><button class="btn-red" style="width:auto; padding:5px 10px; margin:0;" onclick="deletePermission(${i})">Haqi</button></td>
+        </tr>`;
+      }).join('');
+
+      // Results table
+      const rtb = document.querySelector('#resTable tbody');
+      rtb.innerHTML = d.results.map(r =>
+        `<tr><td>${r.name}</td><td>${r.grade}</td><td>${r.section}</td><td>${r.subject || '-'}</td><td><b>${r.score}/${r.total}</b></td><td>${r.date}</td></tr>`
+      ).join('');
+    }
+
+    function saveStudentPermission() {
+      const name = (document.getElementById('permName').value || '').trim() || '*';
+      const grade = (document.getElementById('permGrade').value || '').trim() || '*';
+      const section = (document.getElementById('permSection').value || '').trim() || '*';
+      const allowedSubjects = Array.from(document.querySelectorAll('.perm-sub-cb:checked')).map(cb => cb.value);
+
+      if (!allowedSubjects.length) {
+        return alert("Yoo xiqqaate gosa barnootaa tokko filadhu.");
+      }
+
+      const d = loadStore();
+      const idx = d.permissions.findIndex(p =>
+        (p.name || '*').toLowerCase() === name.toLowerCase() &&
+        (p.grade || '*').toLowerCase() === grade.toLowerCase() &&
+        (p.section || '*').toLowerCase() === section.toLowerCase()
+      );
+
+      const entry = { name, grade, section, allowedSubjects };
+      if (idx >= 0) d.permissions[idx] = entry;
+      else d.permissions.push(entry);
+
+      saveStore(d, 'permission_updated');
+      render();
+      alert("Eeyyama gosa barnootaa barataaf kuufameera.");
+      publishToGitHub(true);
+    }
+
+    function deletePermission(index) {
+      const d = loadStore();
+      d.permissions.splice(index, 1);
+      saveStore(d, 'permission_deleted');
+      render();
+      publishToGitHub(true);
     }
 
     function saveCfg() {
@@ -344,21 +562,26 @@
     function addQ() {
       const lines = document.getElementById('bulkQ').value.trim().split('\n').filter(Boolean);
       const d = loadStore();
+      const sub = document.getElementById('qSubjectSelect').value || d.currentSubject;
+      d.currentSubject = sub;
+      if (!Array.isArray(d.questionsBySubject[sub])) d.questionsBySubject[sub] = [];
+
       let n = 0;
       lines.forEach(line => {
         const p = line.split('|').map(x => x.trim());
         if (p.length === 5) {
-          d.questions.push({ q: p[0], opts: { A: p[1], B: p[2], C: p[3], D: p[4] }, ans: '' });
+          d.questionsBySubject[sub].push({ subject: sub, q: p[0], opts: { A: p[1], B: p[2], C: p[3], D: p[4] }, ans: '' });
           n++;
         } else if (p.length === 6) {
-          d.questions.push({ q: p[0], opts: { A: p[1], B: p[2], C: p[3], D: p[4] }, ans: p[5].toUpperCase() });
+          d.questionsBySubject[sub].push({ subject: sub, q: p[0], opts: { A: p[1], B: p[2], C: p[3], D: p[4] }, ans: p[5].toUpperCase() });
           n++;
         }
       });
+
       saveStore(d, 'questions_added');
       document.getElementById('bulkQ').value = '';
       render();
-      alert(`Gaaffilee ${n} dabalameera.`);
+      alert(`Gaaffilee ${n} gosa "${sub}" jalatti dabalameera.`);
       publishToGitHub(true);
     }
 
@@ -366,6 +589,9 @@
       const raw = document.getElementById('bulkAns').value.trim();
       if (!raw) return alert("Deebii galchi (Fkn: 1,a 2,b 3,c).");
       const d = loadStore();
+      const sub = document.getElementById('qSubjectSelect').value || d.currentSubject;
+      const list = d.questionsBySubject[sub] || [];
+
       const tokens = raw.split(/[\s;]+/).filter(Boolean);
       let updated = 0;
       tokens.forEach(tok => {
@@ -373,18 +599,20 @@
         if (!m) return;
         const idx = parseInt(m[1], 10) - 1;
         const ans = m[2].toUpperCase();
-        if (d.questions[idx]) { d.questions[idx].ans = ans; updated++; }
+        if (list[idx]) { list[idx].ans = ans; updated++; }
       });
+
       saveStore(d, 'answers_applied');
       render();
-      alert(`Deebii gaaffilee ${updated} irratti olkaa'ameera.`);
+      alert(`Deebii gaaffilee ${updated} (${sub}) irratti olkaa'ameera.`);
       publishToGitHub(true);
     }
 
     function clearQ() {
-      if (!confirm("Gaaffilee haquu?")) return;
       const d = loadStore();
-      d.questions = [];
+      const sub = document.getElementById('qSubjectSelect').value || d.currentSubject;
+      if (!confirm(`Gaaffilee gosa "${sub}" haquu?`)) return;
+      d.questionsBySubject[sub] = [];
       saveStore(d, 'questions_cleared');
       render();
       publishToGitHub(true);
@@ -392,9 +620,9 @@
 
     function exportCSV() {
       const d = loadStore();
-      let csv = "Name,Grade,Section,Score,Total,Date\n";
+      let csv = "Name,Grade,Section,Subject,Score,Total,Date\n";
       d.results.forEach(r => {
-        csv += `"${r.name}","${r.grade}","${r.section}",${r.score},${r.total},"${r.date}"\n`;
+        csv += `"${r.name}","${r.grade}","${r.section}","${r.subject || ''}",${r.score},${r.total},"${r.date}"\n`;
       });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
@@ -410,7 +638,6 @@
       render();
     }
 
-    // Tab biraa (fkn exam.html) bu'aa yoo kuuse, battalumatti haaromsuuf
     window.addEventListener('storage', (e) => {
       if (e.key === KEY && !document.getElementById('panel').classList.contains('hidden')) {
         render();
