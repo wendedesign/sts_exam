@@ -56,6 +56,12 @@
       padding: 8px 12px; border-radius: 10px; font-size: 14px; cursor: pointer;
     }
     .check-item input { width: auto; margin: 0; }
+    .q-item {
+      border: 1px solid #cbd5e1; border-radius: 12px; padding: 12px;
+      margin-top: 10px; background: #f8fafc;
+    }
+    .q-item-top { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+    .q-opts { font-size: 13px; color: #334155; margin-top: 6px; }
     table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
     th, td { border: 1px solid #cbd5e1; padding: 8px; text-align: left; }
     th { background: #eff6ff; color: #1e3a8a; }
@@ -127,7 +133,7 @@
           </div>
         </div>
 
-        <textarea id="bulkQ" rows="5" placeholder="Gaaffii | A | B | C | D (yookaan dhuma irratti | A)&#10;Fkn: Magaalaan Oromiyaa kami? | Finfinnee | Adaamaa | Jimma | Mattuu"></textarea>
+        <textarea id="bulkQ" rows="6" placeholder="Haala barbaadde dhaan galchi (tartiibni hin jijjiiramu):&#10;1. Magaalaan Oromiyaa kami?&#10;A) Finfinnee  B) Adaamaa  C) Jimma  D) Mattuu&#10;Deebii: A"></textarea>
         <button onclick="addQ()" id="t_addQ">Gaaffilee Olkaa'i</button>
 
         <h3 id="t_ansTitle" style="margin-top:16px;">Deebii Galchuu (Answer Key)</h3>
@@ -137,6 +143,8 @@
         <div class="row">
           <button class="btn-red" onclick="clearQ()" id="t_clearQ">Gaaffilee Gosa Kanaa Haqi</button>
         </div>
+
+        <div id="subjectQList"></div>
       </div>
 
       <div class="card">
@@ -223,7 +231,6 @@
         ? { ...d.questionsBySubject }
         : {};
 
-      // Backward compatibility: yoo d.questions duraan jiraate gara subject jalqabaatti dabarsi
       if (Array.isArray(d.questions) && d.questions.length && !questionsBySubject[subjects[0]]) {
         questionsBySubject[subjects[0]] = d.questions;
       }
@@ -454,6 +461,36 @@
       const sub = d.currentSubject;
       const qs = d.questionsBySubject[sub] || [];
       document.getElementById('qCount').innerText = `Gaaffilee (${sub}): ${qs.length}`;
+
+      const listEl = document.getElementById('subjectQList');
+      if (!listEl) return;
+      if (!qs.length) {
+        listEl.innerHTML = `<p class="status">Gosa "${sub}" jalatti gaaffiin hin jiru.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = qs.map((item, i) => `
+        <div class="q-item">
+          <div class="q-item-top">
+            <div><b>${i + 1}.</b> ${item.q}</div>
+            <button class="btn-red" style="width:auto; padding:5px 10px; margin:0;" onclick="deleteQuestion('${sub.replace(/'/g, "\\'")}', ${i})">Haqi</button>
+          </div>
+          <div class="q-opts">
+            A: ${item.opts?.A || ''} | B: ${item.opts?.B || ''} | C: ${item.opts?.C || ''} | D: ${item.opts?.D || ''}
+            ${item.ans ? ` | <b>Deebii: ${item.ans}</b>` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function deleteQuestion(subject, index) {
+      const d = loadStore();
+      const qs = d.questionsBySubject[subject] || [];
+      if (!qs[index]) return;
+      qs.splice(index, 1);
+      saveStore(d, 'question_deleted');
+      render();
+      publishToGitHub(true);
     }
 
     function render() {
@@ -463,7 +500,6 @@
       document.getElementById('timer').value = d.timer;
       applyLang(d.lang);
 
-      // Subject chips
       const chips = document.getElementById('subjectChips');
       chips.innerHTML = d.subjects.map(sub => {
         const cnt = (d.questionsBySubject[sub] || []).length;
@@ -471,20 +507,17 @@
         return `<span class="chip" ${active}>${sub} (${cnt}) <button onclick="removeSubject('${sub.replace(/'/g, "\\'")}')">×</button></span>`;
       }).join('');
 
-      // Question subject dropdown
       const sel = document.getElementById('qSubjectSelect');
       sel.innerHTML = d.subjects.map(sub =>
         `<option value="${sub}" ${sub === d.currentSubject ? 'selected' : ''}>${sub}</option>`
       ).join('');
       renderSubjectMeta(d);
 
-      // Permission checkboxes
       const checks = document.getElementById('permSubjectChecks');
       checks.innerHTML = d.subjects.map(sub =>
         `<label class="check-item"><input type="checkbox" class="perm-sub-cb" value="${sub}"> ${sub}</label>`
       ).join('');
 
-      // Permissions table
       const ptb = document.querySelector('#permTable tbody');
       ptb.innerHTML = d.permissions.map((p, i) => {
         const subsText = (p.allowedSubjects || []).join(', ') || 'Homaa';
@@ -497,7 +530,6 @@
         </tr>`;
       }).join('');
 
-      // Results table
       const rtb = document.querySelector('#resTable tbody');
       rtb.innerHTML = d.results.map(r =>
         `<tr><td>${r.name}</td><td>${r.grade}</td><td>${r.section}</td><td>${r.subject || '-'}</td><td><b>${r.score}/${r.total}</b></td><td>${r.date}</td></tr>`
@@ -559,29 +591,126 @@
       alert("Password Admin jijjiirameera.");
     }
 
+    function parseFlexibleQuestions(rawText, subject) {
+      const cleaned = String(rawText || '').replace(/\r\n/g, '\n').trim();
+      if (!cleaned) return [];
+
+      const lines = cleaned.split('\n').map(l => l.trim()).filter(Boolean);
+      const results = [];
+
+      const isPipeLine = (line) => line.includes('|');
+      const isQuestionStart = (line) =>
+        /^(?:Q(?:uestion)?\s*)?\d+\s*[\.):-]\s+/i.test(line) && !/^[A-Da-d]\s*[\.):-]\s+/.test(line);
+      const isOptionLine = (line) => /^[A-Da-d]\s*[\.):-]\s*/.test(line);
+      const isAnswerLine = (line) => /^(?:ans(?:wer)?|key|deebii|correct)\s*[:=-]\s*([A-Da-d])\b/i.test(line);
+
+      let current = null;
+
+      function pushCurrent() {
+        if (!current) return;
+        const qText = (current.q || '').trim();
+        const opts = current.opts || {};
+        if (qText && opts.A && opts.B && opts.C && opts.D) {
+          results.push({
+            subject,
+            q: qText,
+            opts: {
+              A: opts.A.trim(),
+              B: opts.B.trim(),
+              C: opts.C.trim(),
+              D: opts.D.trim()
+            },
+            ans: (current.ans || '').toUpperCase()
+          });
+        }
+        current = null;
+      }
+
+      for (const line of lines) {
+        if (isPipeLine(line)) {
+          pushCurrent();
+          const p = line.split('|').map(x => x.trim());
+          if (p.length >= 5) {
+            const qText = p[0].replace(/^(?:Q(?:uestion)?\s*)?\d+\s*[\.):-]\s+/i, '');
+            const ans = (p.length >= 6 && /^[A-Da-d]$/.test(p[5])) ? p[5].toUpperCase() : '';
+            results.push({
+              subject,
+              q: qText,
+              opts: { A: p[1], B: p[2], C: p[3], D: p[4] },
+              ans
+            });
+          }
+          continue;
+        }
+
+        const ansMatch = line.match(/^(?:ans(?:wer)?|key|deebii|correct)\s*[:=-]\s*([A-Da-d])\b/i);
+        if (ansMatch && current) {
+          current.ans = ansMatch[1].toUpperCase();
+          continue;
+        }
+
+        const inlineOptMatches = [...line.matchAll(/(?:^|\s)([A-Da-d])\s*[\.):-]\s*/g)];
+        if (inlineOptMatches.length >= 2 && !isQuestionStart(line) && current && current.q) {
+          for (let i = 0; i < inlineOptMatches.length; i++) {
+            const m = inlineOptMatches[i];
+            const letter = m[1].toUpperCase();
+            const start = m.index + m[0].length;
+            const end = (i + 1 < inlineOptMatches.length) ? inlineOptMatches[i + 1].index : line.length;
+            const val = line.slice(start, end).trim();
+            if (val) current.opts[letter] = val;
+            current.lastOpt = letter;
+          }
+          continue;
+        }
+
+        if (isOptionLine(line)) {
+          if (!current) current = { q: '', opts: {}, ans: '', lastOpt: null };
+          const letter = line[0].toUpperCase();
+          const val = line.replace(/^[A-Da-d]\s*[\.):-]\s*/, '').trim();
+          current.opts[letter] = val;
+          current.lastOpt = letter;
+          continue;
+        }
+
+        if (isQuestionStart(line)) {
+          pushCurrent();
+          const qText = line.replace(/^(?:Q(?:uestion)?\s*)?\d+\s*[\.):-]\s+/i, '').trim();
+          current = { q: qText, opts: {}, ans: '', lastOpt: null };
+          continue;
+        }
+
+        if (!current) {
+          current = { q: line, opts: {}, ans: '', lastOpt: null };
+        } else if (current.lastOpt && !isAnswerLine(line)) {
+          current.opts[current.lastOpt] = `${current.opts[current.lastOpt] || ''} ${line}`.trim();
+        } else {
+          current.q = `${current.q} ${line}`.trim();
+        }
+      }
+
+      pushCurrent();
+      return results;
+    }
+
     function addQ() {
-      const lines = document.getElementById('bulkQ').value.trim().split('\n').filter(Boolean);
+      const raw = document.getElementById('bulkQ').value.trim();
+      if (!raw) return alert("Gaaffilee galchi.");
+
       const d = loadStore();
       const sub = document.getElementById('qSubjectSelect').value || d.currentSubject;
       d.currentSubject = sub;
       if (!Array.isArray(d.questionsBySubject[sub])) d.questionsBySubject[sub] = [];
 
-      let n = 0;
-      lines.forEach(line => {
-        const p = line.split('|').map(x => x.trim());
-        if (p.length === 5) {
-          d.questionsBySubject[sub].push({ subject: sub, q: p[0], opts: { A: p[1], B: p[2], C: p[3], D: p[4] }, ans: '' });
-          n++;
-        } else if (p.length === 6) {
-          d.questionsBySubject[sub].push({ subject: sub, q: p[0], opts: { A: p[1], B: p[2], C: p[3], D: p[4] }, ans: p[5].toUpperCase() });
-          n++;
-        }
-      });
+      const parsed = parseFlexibleQuestions(raw, sub);
+      if (!parsed.length) {
+        return alert("Gaaffileen sirnaan hin dubbifamne. Filannoo A–D guutuu qabaachuu isaanii mirkaneessi.");
+      }
 
+      d.questionsBySubject[sub].push(...parsed);
       saveStore(d, 'questions_added');
       document.getElementById('bulkQ').value = '';
       render();
-      alert(`Gaaffilee ${n} gosa "${sub}" jalatti dabalameera.`);
+      alert(`Gaaffilee ${parsed.length} gosa "${sub}" jalatti tartiiba isaanii osoo hin jijjiirin dabalameera.`);
       publishToGitHub(true);
     }
 
@@ -591,7 +720,6 @@
       const d = loadStore();
       const sub = document.getElementById('qSubjectSelect').value || d.currentSubject;
       const list = d.questionsBySubject[sub] || [];
-
       const tokens = raw.split(/[\s;]+/).filter(Boolean);
       let updated = 0;
       tokens.forEach(tok => {
@@ -601,7 +729,6 @@
         const ans = m[2].toUpperCase();
         if (list[idx]) { list[idx].ans = ans; updated++; }
       });
-
       saveStore(d, 'answers_applied');
       render();
       alert(`Deebii gaaffilee ${updated} (${sub}) irratti olkaa'ameera.`);
@@ -642,6 +769,10 @@
       if (e.key === KEY && !document.getElementById('panel').classList.contains('hidden')) {
         render();
       }
+    });
+
+    document.getElementById('loginPass').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') login();
     });
 
     applyLang(loadStore().lang);
