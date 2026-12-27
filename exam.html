@@ -9,16 +9,14 @@
     * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
     body {
       margin: 0; min-height: 100vh; padding: 18px; color: #0f172a;
-      background:
-        radial-gradient(circle at 12% 18%, rgba(56, 189, 248, 0.35), transparent 40%),
-        radial-gradient(circle at 88% 12%, rgba(167, 139, 250, 0.32), transparent 42%),
-        linear-gradient(135deg, #0f172a 0%, #1d4ed8 55%, #0ea5e9 100%);
+      background: radial-gradient(circle at 12% 18%, rgba(56, 189, 248, 0.35), transparent 40%),
+                  radial-gradient(circle at 88% 12%, rgba(167, 139, 250, 0.32), transparent 42%),
+                  linear-gradient(135deg, #0f172a 0%, #1d4ed8 55%, #0ea5e9 100%);
     }
     .wrap { max-width: 780px; margin: auto; }
     .card {
-      background: rgba(255, 255, 255, 0.96);
-      border-radius: 18px; padding: 22px; margin-bottom: 16px;
-      box-shadow: 0 18px 40px rgba(2, 6, 23, 0.25);
+      background: rgba(255, 255, 255, 0.96); border-radius: 18px; padding: 22px;
+      margin-bottom: 16px; box-shadow: 0 18px 40px rgba(2, 6, 23, 0.25);
     }
     h2, h3 { margin: 0 0 12px; color: #1e3a8a; }
     input, button {
@@ -82,12 +80,14 @@
       <h2>Bu'aa Qormaataa</h2>
       <p id="resSummary" style="font-size:18px; font-weight:700; color:#1e3a8a;"></p>
       <p class="muted">Deebii sirrii (answer key) asitti hin mul'atu. Bu'aan kee kuufameera.</p>
-      <button onclick="location.reload()">Fuula Jalqabaatti Deebi'i</button>
+      <button onclick="resetExamSession()">Fuula Jalqabaatti Deebi'i</button>
     </div>
   </div>
 
   <script>
     const KEY = 'offline_exam_bank_v1';
+    const DRAFT_KEY = 'offline_exam_draft_v1';
+
     let questions = [];
     let answers = {};
     let idx = 0;
@@ -110,6 +110,7 @@
       if (stored.questions.length > 0) {
         return stored.questions;
       }
+
       try {
         const res = await fetch('./question.json', { cache: 'no-store' });
         if (res.ok) {
@@ -125,6 +126,12 @@
         console.warn('question.json offline/fetch fallback:', e);
       }
       return [];
+    }
+
+    function saveDraft() {
+      sessionStorage.setItem(DRAFT_KEY, JSON.stringify({
+        student, answers, idx, remainingSec
+      }));
     }
 
     async function startExam() {
@@ -146,8 +153,9 @@
 
       document.getElementById('statusMsg').innerText = "Gaaffilee fe'aa jira...";
       questions = await getExamQuestions();
+      document.getElementById('statusMsg').innerText = "";
+
       if (!questions.length) {
-        document.getElementById('statusMsg').innerText = "";
         alert("Gaaffileen hin argamne! Admin irratti fe'i yookaan question.json mirkaneessi.");
         return;
       }
@@ -156,14 +164,19 @@
       answers = {};
       idx = 0;
       remainingSec = (parseInt(store.timer, 10) || 30) * 60;
+      saveDraft();
 
       document.getElementById('startCard').classList.add('hidden');
+      document.getElementById('resultCard').classList.add('hidden');
       document.getElementById('examCard').classList.remove('hidden');
+
       renderQ();
       updateTimer();
+      clearInterval(timerId);
       timerId = setInterval(() => {
         remainingSec--;
         updateTimer();
+        saveDraft();
         if (remainingSec <= 0) submitExam();
       }, 1000);
     }
@@ -189,14 +202,23 @@
 
     function selectAns(L) {
       answers[idx] = L;
+      saveDraft();
     }
 
     function prevQ() {
-      if (idx > 0) { idx--; renderQ(); }
+      if (idx > 0) {
+        idx--;
+        saveDraft();
+        renderQ();
+      }
     }
 
     function nextQ() {
-      if (idx < questions.length - 1) { idx++; renderQ(); }
+      if (idx < questions.length - 1) {
+        idx++;
+        saveDraft();
+        renderQ();
+      }
     }
 
     function submitExam() {
@@ -219,6 +241,7 @@
         date: new Date().toLocaleString()
       });
       localStorage.setItem(KEY, JSON.stringify(raw));
+      sessionStorage.removeItem(DRAFT_KEY);
 
       document.getElementById('examCard').classList.add('hidden');
       document.getElementById('resultCard').classList.remove('hidden');
@@ -226,9 +249,29 @@
         `${student.name} (${student.grade}${student.section}) — Qabxii: ${score} / ${questions.length}`;
     }
 
+    function resetExamSession() {
+      sessionStorage.removeItem(DRAFT_KEY);
+      location.reload();
+    }
+
+    // Tab biraa irratti admin update yoo godhe offline_exam_bank_v1 haaromsuu
+    window.addEventListener('storage', (e) => {
+      if (e.key === KEY && !document.getElementById('examCard').classList.contains('hidden')) {
+        const updated = loadStore().questions;
+        if (updated.length) {
+          questions = updated;
+          idx = Math.min(idx, questions.length - 1);
+          renderQ();
+        }
+      }
+    });
+
+    // Service Worker register + auto-update check
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+        navigator.serviceWorker.register('./sw.js')
+          .then((reg) => reg.update().catch(() => {}))
+          .catch(() => {});
       });
     }
   </script>
