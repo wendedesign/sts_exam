@@ -83,6 +83,7 @@
         </div>
         <div class="row" style="margin-top:8px;">
           <button id="publishBtn" onclick="publishToGitHub(false)">Amma Maxxansi (question.json)</button>
+          <button class="btn-green" onclick="exportQuestionJson()">question.json Buufadhu</button>
           <button class="btn-slate" onclick="resetGhToken()">Token GitHub Jijjiiri / Haqi</button>
         </div>
         <div id="syncStatus" class="status">Haala GitHub: Hin maxxansamne.</div>
@@ -123,6 +124,9 @@
 
   <script>
     const KEY = 'offline_exam_bank_v1';
+    const CHANNEL_NAME = 'sts_exam_sync_v1';
+    const syncChannel = ('BroadcastChannel' in window) ? new BroadcastChannel(CHANNEL_NAME) : null;
+
     const GH_CFG = {
       owner: 'wendedesign',
       repo: 'sts_exam',
@@ -164,8 +168,35 @@
       };
     }
 
-    function saveStore(d) {
-      localStorage.setItem(KEY, JSON.stringify(d));
+    function saveStore(d, reason = 'update') {
+      const payload = { ...d, updatedAt: Date.now() };
+      localStorage.setItem(KEY, JSON.stringify(payload));
+      if (syncChannel) {
+        syncChannel.postMessage({ type: 'EXAM_BANK_UPDATED', reason, updatedAt: payload.updatedAt });
+      }
+    }
+
+    function buildPublishPayload(d) {
+      return {
+        version: Date.now(),
+        updatedAt: new Date().toISOString(),
+        lang: d.lang,
+        examPass: d.examPass,
+        timer: d.timer,
+        questions: d.questions
+      };
+    }
+
+    function exportQuestionJson() {
+      const d = loadStore();
+      const payload = buildPublishPayload(d);
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'question.json';
+      a.click();
+      URL.revokeObjectURL(url);
     }
 
     function setSyncStatus(msg) {
@@ -209,14 +240,7 @@
 
       try {
         const d = loadStore();
-        const payload = {
-          version: Date.now(),
-          updatedAt: new Date().toISOString(),
-          lang: d.lang,
-          examPass: d.examPass,
-          timer: d.timer,
-          questions: d.questions
-        };
+        const payload = buildPublishPayload(d);
 
         const apiUrl = `https://api.github.com/repos/${GH_CFG.owner}/${GH_CFG.repo}/contents/${GH_CFG.path}`;
         const headers = {
@@ -226,7 +250,7 @@
         };
 
         let sha = null;
-        const getRes = await fetch(`${apiUrl}?ref=${GH_CFG.branch}`, { headers, cache: 'no-store' });
+        const getRes = await fetch(`${apiUrl}?ref=${GH_CFG.branch}&t=${Date.now()}`, { headers, cache: 'no-store' });
         if (getRes.ok) {
           const cur = await getRes.json();
           sha = cur.sha;
@@ -252,6 +276,9 @@
 
         const stamp = new Date().toLocaleTimeString();
         setSyncStatus(`Haala GitHub: Maxxanfameera (${d.questions.length} Qs, ${stamp}).`);
+        if (syncChannel) {
+          syncChannel.postMessage({ type: 'GITHUB_PUBLISHED', version: payload.version });
+        }
         if (!silent) alert('Gaaffileen gara question.json (GitHub) maxxanfamaniiru!');
       } catch (err) {
         setSyncStatus(`Haala GitHub: Dogoggora (${err.message}).`);
@@ -299,7 +326,7 @@
       d.lang = document.getElementById('lang').value;
       d.examPass = document.getElementById('examPass').value.trim();
       d.timer = parseInt(document.getElementById('timer').value, 10) || 30;
-      saveStore(d);
+      saveStore(d, 'config');
       applyLang(d.lang);
       publishToGitHub(true);
     }
@@ -309,7 +336,7 @@
       if (p.length < 4) return alert("Password qubee 4 ol haa ta'u.");
       const d = loadStore();
       d.adminPass = p;
-      saveStore(d);
+      saveStore(d, 'admin_pass');
       document.getElementById('newAdminPass').value = '';
       alert("Password Admin jijjiirameera.");
     }
@@ -328,7 +355,7 @@
           n++;
         }
       });
-      saveStore(d);
+      saveStore(d, 'questions_added');
       document.getElementById('bulkQ').value = '';
       render();
       alert(`Gaaffilee ${n} dabalameera.`);
@@ -348,7 +375,7 @@
         const ans = m[2].toUpperCase();
         if (d.questions[idx]) { d.questions[idx].ans = ans; updated++; }
       });
-      saveStore(d);
+      saveStore(d, 'answers_applied');
       render();
       alert(`Deebii gaaffilee ${updated} irratti olkaa'ameera.`);
       publishToGitHub(true);
@@ -358,7 +385,7 @@
       if (!confirm("Gaaffilee haquu?")) return;
       const d = loadStore();
       d.questions = [];
-      saveStore(d);
+      saveStore(d, 'questions_cleared');
       render();
       publishToGitHub(true);
     }
@@ -379,9 +406,16 @@
       if (!confirm("Bu'aa haquu?")) return;
       const d = loadStore();
       d.results = [];
-      saveStore(d);
+      saveStore(d, 'results_cleared');
       render();
     }
+
+    // Tab biraa (fkn exam.html) bu'aa yoo kuuse, battalumatti haaromsuuf
+    window.addEventListener('storage', (e) => {
+      if (e.key === KEY && !document.getElementById('panel').classList.contains('hidden')) {
+        render();
+      }
+    });
 
     applyLang(loadStore().lang);
   </script>
