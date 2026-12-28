@@ -9,7 +9,9 @@
     * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
     body {
       margin: 0; min-height: 100vh; padding: 18px; color: #0f172a;
-      background: linear-gradient(135deg, rgba(15, 23, 42, 0.72), rgba(29, 78, 216, 0.58), rgba(14, 165, 233, 0.52)), url('image.jpg') center/cover no-repeat fixed;
+      background:
+        linear-gradient(135deg, rgba(15, 23, 42, 0.72), rgba(29, 78, 216, 0.58), rgba(14, 165, 233, 0.52)),
+        url('./image.jpg') center/cover no-repeat fixed;
     }
     .wrap { max-width: 880px; margin: auto; }
     .card {
@@ -144,7 +146,7 @@
       <button onclick="addQ()" id="t_addQ">Gaaffilee Olkaa'i</button>
 
       <h3 id="t_ansTitle" style="margin-top:16px;">Deebii Galchuu (Answer Key)</h3>
-      <textarea id="bulkAns" rows="3" placeholder="1,a 2,b 3,c 4,d"></textarea>
+      <textarea id="bulkAns" rows="3" placeholder="1,a 2,b 3,c 4,d (ykn 1: A; 2 - B; 3. C)"></textarea>
       <button class="btn-green" onclick="applyAns()" id="t_addAns">Deebii Olkaa'i</button>
 
       <div class="row">
@@ -202,6 +204,18 @@
     om: { loginTitle: "Seensa Admin", loginBtn: "Seeni", panelTitle: "Bulchiinsa Qormaataa", logout: "Bahi", settings: "Qindaa'ina", langLbl: "Qooqa (Language)", examPassLbl: "Password Qormaataa", timerLbl: "Yeroo (Daqiiqaa)", changePass: "Password Admin Jijjiiri", qTitle: "Gaaffilee Galchuu", addQ: "Gaaffilee Olkaa'i", ansTitle: "Deebii Galchuu (Answer Key)", addAns: "Deebii Olkaa'i", clearQ: "Gaaffilee Gosa Kanaa Haqi", resTitle: "Bu'aa Barattootaa", export: "CSV Download Godhi", clearRes: "Bu'aa Haqi" },
     en: { loginTitle: "Admin Login", loginBtn: "Login", panelTitle: "Exam Admin Panel", logout: "Logout", settings: "Settings", langLbl: "Language", examPassLbl: "Exam Password", timerLbl: "Timer (Minutes)", changePass: "Change Admin Password", qTitle: "Import Questions", addQ: "Save Questions", ansTitle: "Import Answer Key", addAns: "Save Answer Key", clearQ: "Clear Subject Questions", resTitle: "Student Results", export: "Download CSV", clearRes: "Clear Results" }
   };
+
+  function verifyBackgroundImage() {
+    const probe = new Image();
+    probe.onload = () => {
+      document.body.style.backgroundImage =
+        "linear-gradient(135deg, rgba(15, 23, 42, 0.72), rgba(29, 78, 216, 0.58), rgba(14, 165, 233, 0.52)), url('./image.jpg')";
+    };
+    probe.onerror = () => {
+      setSyncStatus('Hubachiisa: image.jpg repo keessatti hin argamne; suuraa image.jpg ol baasi.');
+    };
+    probe.src = './image.jpg?t=' + Date.now();
+  }
 
   function renderExamQr() {
     const examUrl = new URL('exam.html', window.location.href).href;
@@ -392,16 +406,27 @@
   function deletePermission(index) { const d = loadStore(); d.permissions.splice(index, 1); saveStore(d, 'permission_deleted'); render(); publishToGitHub(true); }
   function saveCfg() { const d = loadStore(); d.lang = document.getElementById('lang').value; d.examPass = document.getElementById('examPass').value.trim(); d.timer = parseInt(document.getElementById('timer').value, 10) || 30; saveStore(d, 'config'); applyLang(d.lang); publishToGitHub(true); }
   function changeAdminPass() { const p = document.getElementById('newAdminPass').value.trim(); if (p.length < 4) return alert("Password qubee 4 ol haa ta'u."); const d = loadStore(); d.adminPass = p; saveStore(d, 'admin_pass'); document.getElementById('newAdminPass').value = ''; alert("Password Admin jijjiirameera."); }
+
   function parseFlexibleQuestions(rawText, subject) {
     const lines = String(rawText || '').replace(/\r\n/g, '\n').trim().split('\n').map(l => l.trim()).filter(Boolean);
     const results = [];
-    const isQuestionStart = l => /^(?:Q(?:uestion)?\s*)?\d+\s*[\.):-]\s+/i.test(l) && !/^[A-Da-d]\s*[\.):-]\s+/.test(l);
-    const isOptionLine = l => /^[A-Da-d]\s*[\.):-]\s*/.test(l);
+    const isQuestionStart = l => /^(?:Q(?:uestion)?\s*)?\d+\s*[\.):=-]\s+/i.test(l) && !/^[A-Da-d]\s*[\.):=-]\s+/.test(l);
+    const isOptionLine = l => /^[A-Da-d]\s*[\.):=-]\s*/.test(l);
     const isAnswerLine = l => /^(?:ans(?:wer)?|key|deebii|correct)\s*[:=-]\s*([A-Da-d])\b/i.test(l);
     let current = null;
     const pushCurrent = () => {
       if (current && current.q && current.opts?.A && current.opts?.B && current.opts?.C && current.opts?.D) {
-        results.push({ subject, q: current.q.trim(), opts: { A: current.opts.A.trim(), B: current.opts.B.trim(), C: current.opts.C.trim(), D: current.opts.D.trim() }, ans: (current.ans || '').toUpperCase() });
+        results.push({
+          subject,
+          q: current.q.replace(/\s+/g, ' ').trim(),
+          opts: {
+            A: current.opts.A.replace(/\s+/g, ' ').trim(),
+            B: current.opts.B.replace(/\s+/g, ' ').trim(),
+            C: current.opts.C.replace(/\s+/g, ' ').trim(),
+            D: current.opts.D.replace(/\s+/g, ' ').trim()
+          },
+          ans: (current.ans || '').toUpperCase()
+        });
       }
       current = null;
     };
@@ -409,12 +434,20 @@
       if (line.includes('|')) {
         pushCurrent();
         const p = line.split('|').map(x => x.trim());
-        if (p.length >= 5) results.push({ subject, q: p[0].replace(/^(?:Q(?:uestion)?\s*)?\d+\s*[\.):-]\s+/i, ''), opts: { A: p[1], B: p[2], C: p[3], D: p[4] }, ans: (p[5] && /^[A-Da-d]$/.test(p[5])) ? p[5].toUpperCase() : '' });
+        if (p.length >= 5) {
+          const ansToken = (p[5] || '').match(/[A-Da-d]/);
+          results.push({
+            subject,
+            q: p[0].replace(/^(?:Q(?:uestion)?\s*)?\d+\s*[\.):=-]\s+/i, ''),
+            opts: { A: p[1], B: p[2], C: p[3], D: p[4] },
+            ans: ansToken ? ansToken[0].toUpperCase() : ''
+          });
+        }
         continue;
       }
       const ansMatch = line.match(/^(?:ans(?:wer)?|key|deebii|correct)\s*[:=-]\s*([A-Da-d])\b/i);
       if (ansMatch && current) { current.ans = ansMatch[1].toUpperCase(); continue; }
-      const inlineOpts = [...line.matchAll(/(?:^|\s)([A-Da-d])\s*[\.):-]\s*/g)];
+      const inlineOpts = [...line.matchAll(/(?:^|\s)([A-Da-d])\s*[\.):=-]\s*/g)];
       if (inlineOpts.length >= 2 && !isQuestionStart(line) && current?.q) {
         inlineOpts.forEach((m, i) => {
           const k = m[1].toUpperCase();
@@ -427,13 +460,13 @@
       if (isOptionLine(line)) {
         if (!current) current = { q: '', opts: {}, ans: '', lastOpt: null };
         const k = line[0].toUpperCase();
-        current.opts[k] = line.replace(/^[A-Da-d]\s*[\.):-]\s*/, '').trim();
+        current.opts[k] = line.replace(/^[A-Da-d]\s*[\.):=-]\s*/, '').trim();
         current.lastOpt = k;
         continue;
       }
       if (isQuestionStart(line)) {
         pushCurrent();
-        current = { q: line.replace(/^(?:Q(?:uestion)?\s*)?\d+\s*[\.):-]\s+/i, '').trim(), opts: {}, ans: '', lastOpt: null };
+        current = { q: line.replace(/^(?:Q(?:uestion)?\s*)?\d+\s*[\.):=-]\s+/i, '').trim(), opts: {}, ans: '', lastOpt: null };
         continue;
       }
       if (!current) current = { q: line, opts: {}, ans: '', lastOpt: null };
@@ -443,6 +476,7 @@
     pushCurrent();
     return results;
   }
+
   function addQ() {
     const raw = document.getElementById('bulkQ').value.trim();
     if (!raw) return alert("Gaaffilee galchi.");
@@ -455,25 +489,49 @@
     saveStore(d, 'questions_added'); document.getElementById('bulkQ').value = ''; render();
     alert(`Gaaffilee ${parsed.length} gosa "${sub}" jalatti dabalameera.`); publishToGitHub(true);
   }
+
+  function normalizeAnswerKeyInput(rawText) {
+    const cleaned = String(rawText || '').replace(/\r\n/g, '\n').trim();
+    const map = new Map();
+    const pairRegex = /(?:^|[\s;,|]+)(?:q(?:uestion)?\s*)?(\d+)\s*(?:[,:=-]|->|\))\s*(?:ans(?:wer)?\s*[:=-]?\s*)?([A-Da-d])(?=$|[\s;,|]+)/gi;
+    let m;
+    while ((m = pairRegex.exec(cleaned)) !== null) {
+      map.set(Number(m[1]), m[2].toUpperCase());
+    }
+    if (!map.size) {
+      const letters = cleaned.match(/\b[A-Da-d]\b/g) || [];
+      letters.forEach((L, idx) => map.set(idx + 1, L.toUpperCase()));
+    }
+    return map;
+  }
+
   function applyAns() {
     const raw = document.getElementById('bulkAns').value.trim();
     if (!raw) return alert("Deebii galchi.");
     const d = loadStore();
     const sub = document.getElementById('qSubjectSelect').value || d.currentSubject;
     const list = d.questionsBySubject[sub] || [];
+    const ansMap = normalizeAnswerKeyInput(raw);
     let updated = 0;
-    raw.split(/[\s;]+/).filter(Boolean).forEach(tok => {
-      const m = tok.match(/^(\d+)\s*[,:=-]\s*([a-dA-D])$/);
-      if (m && list[Number(m[1]) - 1]) { list[Number(m[1]) - 1].ans = m[2].toUpperCase(); updated++; }
+    ansMap.forEach((ans, qNum) => {
+      const q = list[qNum - 1];
+      if (q) { q.ans = ans; updated++; }
     });
+    const normalizedPreview = Array.from(ansMap.entries())
+      .sort((a, b) => a[0] - b[0])
+      .map(([n, a]) => `${n},${a.toLowerCase()}`)
+      .join(' ');
+    if (normalizedPreview) document.getElementById('bulkAns').value = normalizedPreview;
     saveStore(d, 'answers_applied'); render();
     alert(`Deebii gaaffilee ${updated} (${sub}) irratti olkaa'ameera.`); publishToGitHub(true);
   }
+
   function clearQ() { const d = loadStore(); const sub = document.getElementById('qSubjectSelect').value || d.currentSubject; if (!confirm(`Gaaffilee gosa "${sub}" haquu?`)) return; d.questionsBySubject[sub] = []; saveStore(d, 'questions_cleared'); render(); publishToGitHub(true); }
   function exportCSV() { const d = loadStore(); let csv = "Name,Grade,Section,Subject,Score,Total,Date\n"; d.results.forEach(r => { csv += `"${r.name}","${r.grade}","${r.section}","${r.subject || ''}",${r.score},${r.total},"${r.date}"\n`; }); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'results.csv'; a.click(); }
   function clearRes() { if (!confirm("Bu'aa haquu?")) return; const d = loadStore(); d.results = []; saveStore(d, 'results_cleared'); render(); }
   window.addEventListener('storage', (e) => { if (e.key === KEY && !document.getElementById('panel').classList.contains('hidden')) render(); });
   document.getElementById('loginPass').addEventListener('keydown', (e) => { if (e.key === 'Enter') login(); });
+  verifyBackgroundImage();
   applyLang(loadStore().lang);
 </script>
 </body>
