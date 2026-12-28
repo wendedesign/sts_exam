@@ -9,38 +9,37 @@
     * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
     body {
       margin: 0; min-height: 100vh; padding: 18px; color: #0f172a;
-      background: radial-gradient(circle at 12% 18%, rgba(56, 189, 248, 0.35), transparent 40%),
-                  radial-gradient(circle at 88% 12%, rgba(167, 139, 250, 0.32), transparent 42%),
-                  linear-gradient(135deg, #0f172a 0%, #1d4ed8 55%, #0ea5e9 100%);
+      background:
+        linear-gradient(135deg, rgba(15, 23, 42, 0.72), rgba(29, 78, 216, 0.58), rgba(14, 165, 233, 0.52)),
+        url('image.jpg') center/cover no-repeat fixed;
     }
     .wrap { max-width: 780px; margin: auto; }
     .card {
-      background: rgba(255, 255, 255, 0.96); border-radius: 18px; padding: 22px;
-      margin-bottom: 16px; box-shadow: 0 18px 40px rgba(2, 6, 23, 0.25);
+      position: relative;
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: 18px; padding: 22px; margin-bottom: 16px;
+      box-shadow: 0 18px 40px rgba(2, 6, 23, 0.25);
+      overflow: hidden;
+    }
+    /* Watermark saanduqa keessaa balleessuuf */
+    .card::before,
+    .card::after,
+    .watermark,
+    #watermark {
+      display: none !important;
+      content: none !important;
+      background-image: none !important;
     }
     h2, h3 { margin: 0 0 12px; color: #1e3a8a; }
-    input, button {
-      width: 100%; padding: 11px 12px; margin: 7px 0;
-      border-radius: 10px; border: 1px solid #cbd5e1; font-size: 15px;
-    }
-    button {
-      background: linear-gradient(135deg, #2563eb, #1d4ed8);
-      color: #fff; border: none; font-weight: 700; cursor: pointer;
-    }
+    input, button { width: 100%; padding: 11px 12px; margin: 7px 0; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 15px; }
+    button { background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff; border: none; font-weight: 700; cursor: pointer; }
     button:hover { filter: brightness(1.06); }
     .btn-green { background: linear-gradient(135deg, #16a34a, #15803d); }
     .btn-gray { background: #475569; }
     .hidden { display: none; }
     .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .badge {
-      background: #eff6ff; color: #1e3a8a; padding: 6px 12px;
-      border-radius: 999px; font-weight: 700; font-size: 14px;
-    }
-    .opt {
-      display: block; padding: 12px 14px; margin: 8px 0;
-      border: 1.5px solid #cbd5e1; border-radius: 12px; cursor: pointer;
-      background: #fff; font-size: 15px;
-    }
+    .badge { background: #eff6ff; color: #1e3a8a; padding: 6px 12px; border-radius: 999px; font-weight: 700; font-size: 14px; }
+    .opt { display: block; padding: 12px 14px; margin: 8px 0; border: 1.5px solid #cbd5e1; border-radius: 12px; cursor: pointer; background: #fff; font-size: 15px; }
     .opt input { width: auto; margin-right: 10px; }
     .nav { display: flex; gap: 10px; margin-top: 14px; }
     .nav > button { flex: 1; }
@@ -87,7 +86,6 @@
   <script>
     const KEY = 'offline_exam_bank_v1';
     const DRAFT_KEY = 'offline_exam_draft_v1';
-
     let questions = [];
     let answers = {};
     let idx = 0;
@@ -107,10 +105,7 @@
 
     async function getExamQuestions() {
       const stored = loadStore();
-      if (stored.questions.length > 0) {
-        return stored.questions;
-      }
-
+      if (stored.questions.length > 0) return stored.questions;
       try {
         const res = await fetch('./question.json', { cache: 'no-store' });
         if (res.ok) {
@@ -129,9 +124,7 @@
     }
 
     function saveDraft() {
-      sessionStorage.setItem(DRAFT_KEY, JSON.stringify({
-        student, answers, idx, remainingSec
-      }));
+      sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ student, answers, idx, remainingSec }));
     }
 
     async function startExam() {
@@ -139,37 +132,30 @@
       const grade = document.getElementById('stuGrade').value.trim();
       const section = document.getElementById('stuSection').value.trim();
       const pass = document.getElementById('stuPass').value.trim();
-
       if (!name || !grade || !section) {
         alert("Maaloo maqaa, kutaa fi daree guuti.");
         return;
       }
-
       const store = loadStore();
       if (store.examPass && pass !== store.examPass) {
         alert("Password qormaataa dogoggora!");
         return;
       }
-
       document.getElementById('statusMsg').innerText = "Gaaffilee fe'aa jira...";
       questions = await getExamQuestions();
       document.getElementById('statusMsg').innerText = "";
-
       if (!questions.length) {
         alert("Gaaffileen hin argamne! Admin irratti fe'i yookaan question.json mirkaneessi.");
         return;
       }
-
       student = { name, grade, section };
       answers = {};
       idx = 0;
       remainingSec = (parseInt(store.timer, 10) || 30) * 60;
       saveDraft();
-
       document.getElementById('startCard').classList.add('hidden');
       document.getElementById('resultCard').classList.add('hidden');
       document.getElementById('examCard').classList.remove('hidden');
-
       renderQ();
       updateTimer();
       clearInterval(timerId);
@@ -200,53 +186,27 @@
       }).join('');
     }
 
-    function selectAns(L) {
-      answers[idx] = L;
-      saveDraft();
-    }
-
-    function prevQ() {
-      if (idx > 0) {
-        idx--;
-        saveDraft();
-        renderQ();
-      }
-    }
-
-    function nextQ() {
-      if (idx < questions.length - 1) {
-        idx++;
-        saveDraft();
-        renderQ();
-      }
-    }
+    function selectAns(L) { answers[idx] = L; saveDraft(); }
+    function prevQ() { if (idx > 0) { idx--; saveDraft(); renderQ(); } }
+    function nextQ() { if (idx < questions.length - 1) { idx++; saveDraft(); renderQ(); } }
 
     function submitExam() {
       clearInterval(timerId);
       let score = 0;
       questions.forEach((q, i) => {
-        if (q.ans && answers[i] && answers[i].toUpperCase() === String(q.ans).toUpperCase()) {
-          score++;
-        }
+        if (q.ans && answers[i] && answers[i].toUpperCase() === String(q.ans).toUpperCase()) score++;
       });
-
       const raw = JSON.parse(localStorage.getItem(KEY) || '{}');
       raw.results = Array.isArray(raw.results) ? raw.results : [];
       raw.results.push({
-        name: student.name,
-        grade: student.grade,
-        section: student.section,
-        score,
-        total: questions.length,
-        date: new Date().toLocaleString()
+        name: student.name, grade: student.grade, section: student.section,
+        score, total: questions.length, date: new Date().toLocaleString()
       });
       localStorage.setItem(KEY, JSON.stringify(raw));
       sessionStorage.removeItem(DRAFT_KEY);
-
       document.getElementById('examCard').classList.add('hidden');
       document.getElementById('resultCard').classList.remove('hidden');
-      document.getElementById('resSummary').innerText =
-        `${student.name} (${student.grade}${student.section}) — Qabxii: ${score} / ${questions.length}`;
+      document.getElementById('resSummary').innerText = `${student.name} (${student.grade}${student.section}) — Qabxii: ${score} / ${questions.length}`;
     }
 
     function resetExamSession() {
@@ -254,7 +214,6 @@
       location.reload();
     }
 
-    // Tab biraa irratti admin update yoo godhe offline_exam_bank_v1 haaromsuu
     window.addEventListener('storage', (e) => {
       if (e.key === KEY && !document.getElementById('examCard').classList.contains('hidden')) {
         const updated = loadStore().questions;
@@ -266,7 +225,6 @@
       }
     });
 
-    // Service Worker register + auto-update check
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js')
