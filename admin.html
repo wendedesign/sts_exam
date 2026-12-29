@@ -274,7 +274,7 @@
     subjects.forEach(sub => { if (!Array.isArray(questionsBySubject[sub])) questionsBySubject[sub] = []; });
     const currentSubject = subjects.includes(d.currentSubject) ? d.currentSubject : subjects[0];
     return {
-      adminPass: d.adminPass || 'admin123', lang: d.lang || 'om', examPass: d.examPass || '', timer: d.timer || 30,
+      adminPass: d.adminPass || 'wende12', lang: d.lang || 'om', examPass: d.examPass || '', timer: d.timer || 30,
       subjects, currentSubject, questionsBySubject, questions: questionsBySubject[currentSubject] || [],
       permissions: Array.isArray(d.permissions) ? d.permissions : [], results: Array.isArray(d.results) ? d.results : []
     };
@@ -547,3 +547,13 @@
     const normalizedPreview = Array.from(ansMap.entries())
       .sort((a, b) => a[0] - b[0])
       .map(([n, a]) => `${n},${a.toLowerCase()}`)
+      .join(' ');
+    saveStore(d, 'answers_updated');
+    document.getElementById('bulkAns').value = normalizedPreview;
+    render();
+    alert(`Deebiin gaaffilee ${updated} gosa "${sub}" jalatti haaromfameera.`);
+    publishToGitHub(true);
+  }
+</script>
+</body>
+</html>
