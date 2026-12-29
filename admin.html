@@ -133,6 +133,10 @@
             <input type="number" id="timer" min="1" value="30" onchange="saveCfg()">
           </div>
         </div>
+        <label class="check-item" style="margin-top:8px;">
+          <input type="checkbox" id="allowReview" onchange="saveCfg()">
+          Eeyyama mirkaneessa deebii barataaf kenni (Allow Answer Review)
+        </label>
         <div class="row" style="margin-top:8px;">
           <input type="password" id="newAdminPass" placeholder="Password Admin haaraa">
           <button class="btn-green" onclick="changeAdminPass()" id="t_changePass">Password Admin Jijjiiri</button>
@@ -275,6 +279,7 @@
     const currentSubject = subjects.includes(d.currentSubject) ? d.currentSubject : subjects[0];
     return {
       adminPass: d.adminPass || 'wende12', lang: d.lang || 'om', examPass: d.examPass || '', timer: d.timer || 30,
+      allowReview: Boolean(d.allowReview),
       subjects, currentSubject, questionsBySubject, questions: questionsBySubject[currentSubject] || [],
       permissions: Array.isArray(d.permissions) ? d.permissions : [], results: Array.isArray(d.results) ? d.results : []
     };
@@ -290,6 +295,7 @@
     const norm = normalizeStore(d);
     return {
       version: Date.now(), updatedAt: new Date().toISOString(), lang: norm.lang, examPass: norm.examPass, timer: norm.timer,
+      allowReview: norm.allowReview,
       subjects: norm.subjects, currentSubject: norm.currentSubject, questionsBySubject: norm.questionsBySubject,
       permissions: norm.permissions, questions: norm.questionsBySubject[norm.currentSubject] || []
     };
@@ -403,6 +409,7 @@
     document.getElementById('lang').value = d.lang;
     document.getElementById('examPass').value = d.examPass;
     document.getElementById('timer').value = d.timer;
+    document.getElementById('allowReview').checked = Boolean(d.allowReview);
     applyLang(d.lang);
     const chips = document.getElementById('subjectChips');
     chips.innerHTML = d.subjects.map(sub => {
@@ -431,7 +438,16 @@
     saveStore(d, 'permission_updated'); render(); alert("Eeyyama gosa barnootaa barataaf kuufameera."); publishToGitHub(true);
   }
   function deletePermission(index) { const d = loadStore(); d.permissions.splice(index, 1); saveStore(d, 'permission_deleted'); render(); publishToGitHub(true); }
-  function saveCfg() { const d = loadStore(); d.lang = document.getElementById('lang').value; d.examPass = document.getElementById('examPass').value.trim(); d.timer = parseInt(document.getElementById('timer').value, 10) || 30; saveStore(d, 'config'); applyLang(d.lang); publishToGitHub(true); }
+  function saveCfg() {
+    const d = loadStore();
+    d.lang = document.getElementById('lang').value;
+    d.examPass = document.getElementById('examPass').value.trim();
+    d.timer = parseInt(document.getElementById('timer').value, 10) || 30;
+    d.allowReview = Boolean(document.getElementById('allowReview').checked);
+    saveStore(d, 'config');
+    applyLang(d.lang);
+    publishToGitHub(true);
+  }
   function changeAdminPass() { const p = document.getElementById('newAdminPass').value.trim(); if (p.length < 4) return alert("Password qubee 4 ol haa ta'u."); const d = loadStore(); d.adminPass = p; saveStore(d, 'admin_pass'); document.getElementById('newAdminPass').value = ''; alert("Password Admin jijjiirameera."); }
 
   function parseFlexibleQuestions(rawText, subject) {
