@@ -1,6 +1,6 @@
 {
-  "version": 1798638798870,
-  "updatedAt": "2026-12-30T13:53:18.870Z",
+  "version": 1798638879133,
+  "updatedAt": "2026-12-30T13:54:39.133Z",
   "lang": "en",
   "examPassHash": "cbfad02f9ed2a8d1e08d8f74f5303e9eb93637d47f82ab6f1c15871cf8dd0481",
   "timer": 60,
@@ -1441,7 +1441,16 @@
       }
     ]
   },
-  "permissions": [],
+  "permissions": [
+    {
+      "name": "*",
+      "grade": "*",
+      "section": "*",
+      "allowedSubjects": [
+        "history"
+      ]
+    }
+  ],
   "questions": [
     {
       "subject": "history",
