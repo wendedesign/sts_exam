@@ -12,9 +12,10 @@
     body {
       margin: 0;
       min-height: 100vh;
-      padding: 18px;
+      padding: 16px;
       color: #0f172a;
-      background: linear-gradient(135deg, rgba(15, 23, 42, 0.72), rgba(29, 78, 216, 0.58), rgba(14, 165, 233, 0.52)), url('image.jpg') center/cover no-repeat fixed;
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.72), rgba(29, 78, 216, 0.58), rgba(14, 165, 233, 0.52)),
+                  url('image.jpg') center/cover no-repeat fixed;
     }
     .no-copy, .no-copy * {
       -webkit-user-select: none !important;
@@ -28,20 +29,19 @@
       position: relative;
       background: rgba(255, 255, 255, 0.96);
       border-radius: 18px;
-      padding: 22px;
+      padding: 20px;
       margin-bottom: 16px;
       box-shadow: 0 18px 40px rgba(2, 6, 23, 0.25);
       overflow: hidden;
     }
-    .card::before, .card::after, .watermark, #watermark { display: none !important; content: none !important; background-image: none !important; }
     h2, h3 { margin: 0 0 12px; color: #1e3a8a; }
     input, button {
       width: 100%;
-      padding: 11px 12px;
+      padding: 12px 14px;
       margin: 7px 0;
       border-radius: 10px;
       border: 1px solid #cbd5e1;
-      font-size: 15px;
+      font-size: 16px; /* Android auto-zoom ittisuuf */
     }
     button {
       background: linear-gradient(135deg, #2563eb, #1d4ed8);
@@ -54,13 +54,24 @@
     .btn-green { background: linear-gradient(135deg, #16a34a, #15803d); }
     .btn-gray { background: #475569; }
     .hidden { display: none; }
-    .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .badge { background: #eff6ff; color: #1e3a8a; padding: 6px 12px; border-radius: 999px; font-weight: 700; font-size: 14px; }
     .warn-badge { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
-    .opt { display: block; padding: 12px 14px; margin: 8px 0; border: 1.5px solid #cbd5e1; border-radius: 12px; cursor: pointer; background: #fff; font-size: 15px; }
-    .opt input { width: auto; margin-right: 10px; }
-    .nav { display: flex; gap: 10px; margin-top: 14px; }
-    .nav > button { flex: 1; }
+    .opt {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      margin: 8px 0;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      cursor: pointer;
+      background: #fff;
+      font-size: 15px;
+    }
+    .opt input { width: auto; margin: 0; }
+    .nav { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+    .nav > button { flex: 1; min-width: 110px; }
     .muted { color: #475569; font-size: 14px; }
     .lock-msg { color: #b91c1c; font-weight: 700; margin-top: 8px; }
   </style>
@@ -70,7 +81,7 @@
     <div id="startCard" class="card">
       <h2>Galmee Barataa</h2>
       <p class="muted">Maqaa, kutaa, daree fi password qormaataa (yoo jiraate) galchuun eegali. Yeroo jalqabde fullscreen ta'a; Xumuri (Submit) malee ba'uun hin danda'amu.</p>
-      <input type="text" id="stuName" placeholder="Maqaa Guutuu">
+      <input type="text" id="stuName" placeholder="Maqaa Guutuu" autocomplete="name">
       <div style="display:flex; gap:10px; flex-wrap:wrap;">
         <input type="text" id="stuGrade" placeholder="Kutaa (Fkn: 10)" style="flex:1; min-width:140px;">
         <input type="text" id="stuSection" placeholder="Daree (Fkn: A)" style="flex:1; min-width:140px;">
@@ -130,11 +141,8 @@
     }
 
     function loadAttempts() {
-      try {
-        return JSON.parse(localStorage.getItem(ATTEMPTS_KEY) || '{}');
-      } catch (_) {
-        return {};
-      }
+      try { return JSON.parse(localStorage.getItem(ATTEMPTS_KEY) || '{}'); }
+      catch (_) { return {}; }
     }
 
     function saveAttempts(obj) {
@@ -142,15 +150,19 @@
     }
 
     function loadStore() {
-      const d = JSON.parse(localStorage.getItem(KEY) || '{}');
-      return {
-        examPass: d.examPass || '',
-        timer: d.timer || 30,
-        questions: Array.isArray(d.questions) ? d.questions : [],
-        questionsBySubject: d.questionsBySubject || {},
-        currentSubject: d.currentSubject || '',
-        results: Array.isArray(d.results) ? d.results : []
-      };
+      try {
+        const d = JSON.parse(localStorage.getItem(KEY) || '{}');
+        return {
+          examPass: d.examPass || '',
+          timer: d.timer || 30,
+          questions: Array.isArray(d.questions) ? d.questions : [],
+          questionsBySubject: d.questionsBySubject || {},
+          currentSubject: d.currentSubject || '',
+          results: Array.isArray(d.results) ? d.results : []
+        };
+      } catch (_) {
+        return { examPass: '', timer: 30, questions: [], questionsBySubject: {}, currentSubject: '', results: [] };
+      }
     }
 
     function extractQuestions(data) {
@@ -158,8 +170,10 @@
       if (data && typeof data === 'object') {
         if (Array.isArray(data.questions) && data.questions.length) return data.questions;
         const map = data.questionsBySubject || {};
-        const sub = data.currentSubject && Array.isArray(map[data.currentSubject]) ? data.currentSubject : Object.keys(map)[0];
-        if (sub && Array.isArray(map[sub])) return map[sub];
+        const sub = (data.currentSubject && Array.isArray(map[data.currentSubject]) && map[data.currentSubject].length)
+          ? data.currentSubject
+          : Object.keys(map).find(k => Array.isArray(map[k]) && map[k].length);
+        if (sub) return map[sub];
       }
       return [];
     }
@@ -170,19 +184,15 @@
       if (!res.ok) return null;
       const data = await res.json();
       const qs = extractQuestions(data);
-      const raw = JSON.parse(localStorage.getItem(KEY) || '{}');
 
+      const raw = loadStore();
       if (data && !Array.isArray(data) && typeof data === 'object') {
         raw.examPass = data.examPass ?? raw.examPass ?? '';
         raw.timer = data.timer ?? raw.timer ?? 30;
-        raw.subjects = data.subjects ?? raw.subjects ?? [];
         raw.currentSubject = data.currentSubject ?? raw.currentSubject ?? '';
         raw.questionsBySubject = data.questionsBySubject ?? raw.questionsBySubject ?? {};
-        raw.permissions = data.permissions ?? raw.permissions ?? [];
-        raw.allowReview = Boolean(data.allowReview);
       }
       if (qs.length) raw.questions = qs;
-      raw.updatedAt = Date.now();
       localStorage.setItem(KEY, JSON.stringify(raw));
       return qs;
     }
@@ -197,19 +207,14 @@
       const stored = loadStore();
       if (stored.questions.length > 0) return stored.questions;
       const map = stored.questionsBySubject || {};
-      const firstKey = Object.keys(map)[0];
-      return firstKey && Array.isArray(map[firstKey]) ? map[firstKey] : [];
+      const firstKey = Object.keys(map).find(k => Array.isArray(map[k]) && map[k].length);
+      return firstKey ? map[firstKey] : [];
     }
 
     function saveDraft() {
       if (!currentAttemptKey) return;
       localStorage.setItem(DRAFT_KEY, JSON.stringify({
-        attemptKey: currentAttemptKey,
-        student,
-        answers,
-        idx,
-        remainingSec,
-        warnings
+        attemptKey: currentAttemptKey, student, answers, idx, remainingSec, warnings
       }));
     }
 
@@ -220,9 +225,7 @@
           await el.requestFullscreen({ navigationUI: 'hide' });
         }
       } catch (_) {}
-      try {
-        history.pushState({ examLock: true }, '', location.href);
-      } catch (_) {}
+      try { history.pushState({ examLock: true }, '', location.href); } catch (_) {}
     }
 
     async function startExam() {
@@ -248,24 +251,20 @@
         return;
       }
       if (!questions.length) {
-        alert("Gaaffileen hin argamne! Admin irratti fe'i yookaan question.json mirkaneessi.");
+        alert("Gaaffileen hin argamne! question.json mirkaneessi.");
         return;
       }
 
       currentAttemptKey = buildAttemptKey(name, grade, section, store.currentSubject || '');
       const attempts = loadAttempts();
       const existing = attempts[currentAttemptKey];
-
       if (existing && existing.status === 'locked') {
         lockEl.innerText = "Qormaata kana duraan jalqabdee/xumurtee jirta. Deebi'ee seenuun hin danda'amu.";
         alert(lockEl.innerText);
         return;
       }
 
-      attempts[currentAttemptKey] = {
-        status: 'locked',
-        startedAt: existing?.startedAt || new Date().toISOString()
-      };
+      attempts[currentAttemptKey] = { status: 'locked', startedAt: existing?.startedAt || new Date().toISOString() };
       saveAttempts(attempts);
 
       student = { name, grade, section };
@@ -285,6 +284,7 @@
       updateWarningBadge();
       renderQ();
       updateTimer();
+
       clearInterval(timerId);
       timerId = setInterval(() => {
         remainingSec--;
@@ -321,37 +321,21 @@
     function selectAns(L) {
       answers[idx] = L;
       saveDraft();
-
       clearTimeout(autoNextTimer);
       if (idx < questions.length - 1) {
-        autoNextTimer = setTimeout(() => {
-          idx++;
-          saveDraft();
-          renderQ();
-        }, 250);
+        autoNextTimer = setTimeout(() => { idx++; saveDraft(); renderQ(); }, 250);
       }
     }
 
     function prevQ() {
       clearTimeout(autoNextTimer);
-      if (!questions.length) return;
-      if (idx > 0) {
-        idx--;
-        saveDraft();
-        renderQ();
-      }
+      if (idx > 0) { idx--; saveDraft(); renderQ(); }
     }
 
     function nextQ() {
       clearTimeout(autoNextTimer);
-      if (!questions.length) return;
-      if (idx < questions.length - 1) {
-        idx++;
-        saveDraft();
-        renderQ();
-      } else {
-        alert("Kun gaaffii dhumaa ti. Xumuri (Submit) tuqi.");
-      }
+      if (idx < questions.length - 1) { idx++; saveDraft(); renderQ(); }
+      else { alert("Kun gaaffii dhumaa ti. Xumuri (Submit) tuqi."); }
     }
 
     function registerViolation(reason) {
@@ -359,10 +343,9 @@
       warnings++;
       updateWarningBadge();
       saveDraft();
-      if (warnings >= MAX_WARNINGS) {
-        submitExam('violation:' + reason);
-      } else {
-        alert(`Akeekkachiisa (${warnings}/${MAX_WARNINGS}): Xumuri (Submit) malee ba'uun ykn fullscreen cufuu hin danda'amu!`);
+      if (warnings >= MAX_WARNINGS) submitExam('violation:' + reason);
+      else {
+        alert(`Akeekkachiisa (${warnings}/${MAX_WARNINGS}): Xumuri (Submit) malee ba'uun hin danda'amu!`);
         enterFullscreenLock();
       }
     }
@@ -374,53 +357,11 @@
     });
 
     document.addEventListener('fullscreenchange', () => {
-      if (examActive && !isSubmitting && !document.fullscreenElement) {
-        registerViolation('exit_fullscreen');
-      }
+      if (examActive && !isSubmitting && !document.fullscreenElement) registerViolation('exit_fullscreen');
     });
 
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden) registerViolation('tab_switch');
-    });
-
-    window.addEventListener('beforeunload', (e) => {
-      if (!examActive || isSubmitting) return;
-      e.preventDefault();
-      e.returnValue = '';
-      return '';
-    });
-
-    window.addEventListener('pagehide', () => {
-      if (examActive && !isSubmitting) submitExam('pagehide_auto_submit');
-    });
-
-    ['copy', 'cut', 'paste', 'contextmenu', 'dragstart'].forEach(ev => {
-      document.addEventListener(ev, (e) => {
-        if (examActive && !isSubmitting) e.preventDefault();
-      });
-    });
-
-    document.addEventListener('keydown', (e) => {
-      if (!examActive || isSubmitting) return;
-      const key = e.key.toLowerCase();
-      if ((e.ctrlKey || e.metaKey) && ['c', 'x', 'v', 'u', 's', 'p', 'a'].includes(key)) {
-        e.preventDefault();
-        return;
-      }
-      if (key === 'f12' || ((e.ctrlKey || e.metaKey) && e.shiftKey && ['i', 'j', 'c'].includes(key))) {
-        e.preventDefault();
-        return;
-      }
-      const k = e.key.toUpperCase();
-      if (['A', 'B', 'C', 'D'].includes(k)) {
-        const input = document.querySelector(`input[name="opt"][value="${k}"]`);
-        if (input) input.checked = true;
-        selectAns(k);
-      } else if (e.key === 'ArrowRight') {
-        nextQ();
-      } else if (e.key === 'ArrowLeft') {
-        prevQ();
-      }
+      if (document.hidden && examActive && !isSubmitting) registerViolation('tab_switch');
     });
 
     function submitExam(reason = 'manual') {
@@ -435,28 +376,18 @@
         if (q.ans && answers[i] && answers[i].toUpperCase() === String(q.ans).toUpperCase()) score++;
       });
 
-      const raw = JSON.parse(localStorage.getItem(KEY) || '{}');
-      raw.results = Array.isArray(raw.results) ? raw.results : [];
+      const raw = loadStore();
       raw.results.push({
-        name: student.name,
-        grade: student.grade,
-        section: student.section,
-        subject: raw.currentSubject || '',
-        score,
-        total: questions.length,
-        reason,
-        warnings,
-        date: new Date().toLocaleString()
+        name: student.name, grade: student.grade, section: student.section,
+        subject: raw.currentSubject || '', score, total: questions.length,
+        reason, warnings, date: new Date().toLocaleString()
       });
       localStorage.setItem(KEY, JSON.stringify(raw));
 
       const attempts = loadAttempts();
       if (currentAttemptKey) {
         attempts[currentAttemptKey] = {
-          status: 'locked',
-          submittedAt: new Date().toISOString(),
-          score,
-          total: questions.length
+          status: 'locked', submittedAt: new Date().toISOString(), score, total: questions.length
         };
         saveAttempts(attempts);
       }
@@ -465,35 +396,15 @@
       if (document.fullscreenElement && document.exitFullscreen) {
         document.exitFullscreen().catch(() => {});
       }
-
       document.getElementById('examCard').classList.add('hidden');
       document.getElementById('resultCard').classList.remove('hidden');
-      document.getElementById('resSummary').innerText = `${student.name} (${student.grade}${student.section}) — Qabxii: ${score} / ${questions.length}`;
-    }
-
-    if (syncChannel) {
-      syncChannel.onmessage = async (ev) => {
-        if (ev.data && (ev.data.type === 'GITHUB_PUBLISHED' || ev.data.type === 'EXAM_BANK_UPDATED')) {
-          const fresh = await fetchLatestQuestionJson().catch(() => null);
-          if (fresh && fresh.length && examActive) {
-            questions = fresh;
-            idx = Math.min(idx, questions.length - 1);
-            renderQ();
-          }
-        }
-      };
+      document.getElementById('resSummary').innerText =
+        `${student.name} (${student.grade}${student.section}) — Qabxii: ${score} / ${questions.length}`;
     }
 
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.addEventListener('message', async (ev) => {
-        if (ev.data && ev.data.type === 'REFRESH_QUESTION_JSON') {
-          await fetchLatestQuestionJson().catch(() => null);
-        }
-      });
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js')
-          .then((reg) => reg.update().catch(() => {}))
-          .catch(() => {});
+        navigator.serviceWorker.register('./sw.js').then(reg => reg.update().catch(() => {})).catch(() => {});
       });
     }
   </script>
