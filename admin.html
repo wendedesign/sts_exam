@@ -392,6 +392,14 @@
       return btoa(bin);
     }
 
+    function autoPublishIfTokenExists() {
+      if (localStorage.getItem(GH_CFG.tokenKey)) {
+        publishToGitHub(true);
+      } else {
+        setSyncStatus('Local irratti kuufameera (Token GitHub hin galle).');
+      }
+    }
+
     async function publishToGitHub(silent = false) {
       const btn = document.getElementById('publishBtn');
       const token = getGhToken(true);
@@ -476,7 +484,7 @@
       saveStore(d, 'subject_added');
       input.value = '';
       render();
-      publishToGitHub(true);
+      autoPublishIfTokenExists();
     }
 
     function removeSubject(name) {
@@ -489,7 +497,7 @@
       if (d.currentSubject === name) d.currentSubject = d.subjects[0];
       saveStore(d, 'subject_removed');
       render();
-      publishToGitHub(true);
+      autoPublishIfTokenExists();
     }
 
     function onSubjectChange() {
@@ -513,7 +521,7 @@
       d.questionsBySubject[sub] = [];
       saveStore(d, 'questions_cleared');
       render();
-      publishToGitHub(true);
+      autoPublishIfTokenExists();
     }
 
     function render() {
@@ -554,7 +562,7 @@
       saveStore(d, 'permission_updated');
       render();
       alert("Eeyyama gosa barnootaa barataaf kuufameera.");
-      publishToGitHub(true);
+      autoPublishIfTokenExists();
     }
 
     function deletePermission(index) {
@@ -562,7 +570,7 @@
       d.permissions.splice(index, 1);
       saveStore(d, 'permission_deleted');
       render();
-      publishToGitHub(true);
+      autoPublishIfTokenExists();
     }
 
     function saveCfg() {
@@ -573,7 +581,7 @@
       d.allowReview = Boolean(document.getElementById('allowReview').checked);
       saveStore(d, 'config');
       applyLang(d.lang);
-      publishToGitHub(true);
+      autoPublishIfTokenExists();
     }
 
     function changeAdminPass() {
@@ -587,40 +595,61 @@
     }
 
     function parseFlexibleQuestions(rawText, subject) {
-      const lines = String(rawText || '').replace(/\r\n/g, '\n').trim().split('\n').map(l => l.trim()).filter(Boolean);
-      const results = [];
+      const cleaned = String(rawText || '').replace(/\r\n/g, '\n').replace(/\u00a0/g, ' ').trim();
+      if (!cleaned) return { items: [], skippedCount: 0 };
+
+      const lines = cleaned.split('\n').map(l => l.trim()).filter(Boolean);
+      const items = [];
+      let skippedCount = 0;
+
       const isQuestionStart = l => /^(?:Q(?:uestion)?\s*)?\d+\s*[\.):=-]\s+/i.test(l) && !/^[A-Da-d]\s*[\.):=-]\s+/.test(l);
       const isOptionLine = l => /^[A-Da-d]\s*[\.):=-]\s*/.test(l);
       const isAnswerLine = l => /^(?:ans(?:wer)?|key|deebii|correct)\s*[:=-]\s*([A-Da-d])\b/i.test(l);
       let current = null;
-      const pushCurrent = () => {
-        if (current && current.q && current.opts?.A && current.opts?.B && current.opts?.C && current.opts?.D) {
-          results.push({
+
+      const flush = () => {
+        if (!current) return;
+        const opts = current.opts || {};
+        if (current.q && current.q.trim() && opts.A && opts.B && opts.C && opts.D) {
+          items.push({
             subject,
             q: current.q.replace(/\s+/g, ' ').trim(),
             opts: {
-              A: current.opts.A.replace(/\s+/g, ' ').trim(),
-              B: current.opts.B.replace(/\s+/g, ' ').trim(),
-              C: current.opts.C.replace(/\s+/g, ' ').trim(),
-              D: current.opts.D.replace(/\s+/g, ' ').trim()
+              A: opts.A.replace(/\s+/g, ' ').trim(),
+              B: opts.B.replace(/\s+/g, ' ').trim(),
+              C: opts.C.replace(/\s+/g, ' ').trim(),
+              D: opts.D.replace(/\s+/g, ' ').trim()
             },
             ans: (current.ans || '').toUpperCase()
           });
+        } else {
+          skippedCount++;
         }
         current = null;
       };
+
       for (const line of lines) {
         if (line.includes('|')) {
-          pushCurrent();
+          flush();
           const p = line.split('|').map(x => x.trim());
-          if (p.length >= 5) {
+          if (p.length >= 5 && p[0] && p[1] && p[2] && p[3] && p[4]) {
             const ansToken = (p[5] || '').match(/[A-Da-d]/);
-            results.push({ subject, q: p[0].replace(/^(?:Q(?:uestion)?\s*)?\d+\s*[\.):=-]\s+/i, ''), opts: { A: p[1], B: p[2], C: p[3], D: p[4] }, ans: ansToken ? ansToken[0].toUpperCase() : '' });
+            items.push({
+              subject,
+              q: p[0].replace(/^(?:Q(?:uestion)?\s*)?\d+\s*[\.):=-]\s+/i, '').trim(),
+              opts: { A: p[1], B: p[2], C: p[3], D: p[4] },
+              ans: ansToken ? ansToken[0].toUpperCase() : ''
+            });
+          } else {
+            skippedCount++;
           }
           continue;
         }
         const ansMatch = line.match(/^(?:ans(?:wer)?|key|deebii|correct)\s*[:=-]\s*([A-Da-d])\b/i);
-        if (ansMatch && current) { current.ans = ansMatch[1].toUpperCase(); continue; }
+        if (ansMatch) {
+          if (current) current.ans = ansMatch[1].toUpperCase();
+          continue;
+        }
         const inlineOpts = [...line.matchAll(/(?:^|\s)([A-Da-d])\s*[\.):=-]\s*/g)];
         if (inlineOpts.length >= 2 && !isQuestionStart(line) && current?.q) {
           inlineOpts.forEach((m, i) => {
@@ -639,7 +668,7 @@
           continue;
         }
         if (isQuestionStart(line)) {
-          pushCurrent();
+          flush();
           current = { q: line.replace(/^(?:Q(?:uestion)?\s*)?\d+\s*[\.):=-]\s+/i, '').trim(), opts: {}, ans: '', lastOpt: null };
           continue;
         }
@@ -647,8 +676,8 @@
         else if (current.lastOpt && !isAnswerLine(line)) current.opts[current.lastOpt] = `${current.opts[current.lastOpt] || ''} ${line}`.trim();
         else current.q = `${current.q} ${line}`.trim();
       }
-      pushCurrent();
-      return results;
+      flush();
+      return { items, skippedCount };
     }
 
     function addQ() {
@@ -657,14 +686,17 @@
       const d = loadStore();
       const sub = document.getElementById('qSubjectSelect').value || d.currentSubject;
       d.currentSubject = sub;
-      const parsed = parseFlexibleQuestions(raw, sub);
-      if (!parsed.length) return alert("Gaaffileen sirnaan hin dubbifamne.");
-      d.questionsBySubject[sub] = [...(d.questionsBySubject[sub] || []), ...parsed];
+      const { items, skippedCount } = parseFlexibleQuestions(raw, sub);
+      if (!items.length) return alert("Gaaffileen sirnaan hin dubbifamne. A, B, C, D guutuu ta'uu mirkaneessi.");
+      d.questionsBySubject[sub] = [...(d.questionsBySubject[sub] || []), ...items];
       saveStore(d, 'questions_added');
       document.getElementById('bulkQ').value = '';
       render();
-      alert(`Gaaffilee ${parsed.length} gosa "${sub}" jalatti dabalameera.`);
-      publishToGitHub(true);
+      const msg = skippedCount > 0
+        ? `Gaaffilee ${items.length} dabalameera (${skippedCount} A-D hin guunne waan ta'eef darbeera).`
+        : `Gaaffilee ${items.length} gosa "${sub}" jalatti dabalameera.`;
+      alert(msg);
+      autoPublishIfTokenExists();
     }
 
     function normalizeAnswerKeyInput(rawText) {
@@ -700,7 +732,7 @@
       document.getElementById('bulkAns').value = normalizedPreview;
       render();
       alert(`Deebiin gaaffilee ${updated} gosa "${sub}" jalatti haaromfameera.`);
-      publishToGitHub(true);
+      autoPublishIfTokenExists();
     }
 
     function exportCSV() {
