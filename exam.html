@@ -24,6 +24,13 @@
       border-radius: 18px; padding: 20px; margin-bottom: 16px;
       box-shadow: 0 18px 40px rgba(2, 6, 23, 0.25); overflow: hidden;
     }
+    .head-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .lang-bar { display: flex; gap: 6px; }
+    .lang-btn {
+      width: auto; padding: 6px 10px; margin: 0; font-size: 13px;
+      border-radius: 8px; background: #e2e8f0; color: #0f172a;
+    }
+    .lang-btn.active { background: #1d4ed8; color: #fff; }
     h2, h3 { margin: 0 0 8px; color: #1e3a8a; }
     .form-prompt {
       margin: 0 0 10px; padding: 8px 12px; border-radius: 10px;
@@ -64,7 +71,14 @@
 <body>
   <div class="wrap">
     <div id="startCard" class="card">
-      <h2 id="formTitle">Galmee Barataa</h2>
+      <div class="head-row">
+        <h2 id="formTitle">Galmee Barataa</h2>
+        <div class="lang-bar">
+          <button type="button" class="lang-btn" data-lang="om" onclick="setStudentLang('om')">OM</button>
+          <button type="button" class="lang-btn" data-lang="en" onclick="setStudentLang('en')">EN</button>
+          <button type="button" class="lang-btn" data-lang="am" onclick="setStudentLang('am')">AM</button>
+        </div>
+      </div>
       <p id="formPrompt" class="form-prompt">Odeeffannoo armaan gadii guutaa</p>
       <p id="formDesc" class="muted">Maqaa, kutaa, daree, gosa barnootaa fi password qormaataa (yoo jiraate) galchuun eegali. Yeroo jalqabde fullscreen ta'a; Xumuri (Submit) malee ba'uun hin danda'amu.</p>
 
@@ -135,7 +149,10 @@
         nextBtn: 'Itti Aanuu',
         submitBtn: 'Xumuri (Submit)',
         warnPrefix: 'Akeekkachiisa',
+        warnAlert: 'Xumuri (Submit) malee ba\'uun hin danda\'amu!',
+        lastQAlert: 'Kun gaaffii dhumaa ti. Xumuri (Submit) tuqi.',
         qPrefix: 'Gaaffii',
+        scoreLabel: 'Qabxii',
         resultTitle: 'Bu\'aa Qormaataa',
         resultNote: 'Qormaatni kun cufameera. Deebi\'ee seenuun hin danda\'amu.'
       },
@@ -154,7 +171,10 @@
         nextBtn: 'Next',
         submitBtn: 'Submit',
         warnPrefix: 'Warning',
+        warnAlert: 'Exiting without Submit is not allowed!',
+        lastQAlert: 'This is the last question. Tap Submit.',
         qPrefix: 'Question',
+        scoreLabel: 'Score',
         resultTitle: 'Exam Result',
         resultNote: 'This exam is now locked and cannot be reopened.'
       },
@@ -173,7 +193,10 @@
         nextBtn: 'ቀጣይ',
         submitBtn: 'አስረክብ (Submit)',
         warnPrefix: 'ማስጠንቀቂያ',
+        warnAlert: 'ያለ Submit መውጣት አይቻልም!',
+        lastQAlert: 'ይህ የመጨረሻው ጥያቄ ነው። አስረክብ (Submit) ይጫኑ።',
         qPrefix: 'ጥያቄ',
+        scoreLabel: 'ውጤት',
         resultTitle: 'የፈተና ውጤት',
         resultNote: 'ይህ ፈተና ተዘግቷል፤ እንደገና መክፈት አይቻልም።'
       }
@@ -242,6 +265,10 @@
       document.documentElement.lang = code;
       localStorage.setItem(LANG_KEY, code);
 
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.lang === code);
+      });
+
       const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = v; };
       const setPh  = (id, v) => { const el = document.getElementById(id); if (el) el.placeholder = v; };
 
@@ -263,6 +290,16 @@
 
       updateWarningBadge();
       if (examActive && questions.length) renderQ();
+    }
+
+    function setStudentLang(lang) {
+      applyLanguage(lang);
+      const raw = loadStore();
+      raw.lang = lang;
+      localStorage.setItem(KEY, JSON.stringify(raw));
+      if (syncChannel) {
+        try { syncChannel.postMessage({ type: 'LANG_CHANGED', lang }); } catch (_) {}
+      }
     }
 
     async function sha256Hex(text) {
@@ -334,7 +371,11 @@
       if (data && !Array.isArray(data) && typeof data === 'object') {
         if (typeof data.examPass === 'string') raw.examPass = data.examPass;
         if (typeof data.examPassHash === 'string') raw.examPassHash = data.examPassHash;
-        if (typeof data.lang === 'string' && I18N[data.lang]) raw.lang = data.lang;
+        if (typeof data.lang === 'string' && I18N[data.lang]) {
+          raw.lang = data.lang;
+          localStorage.setItem(LANG_KEY, data.lang);
+          applyLanguage(data.lang);
+        }
         if (data.timer) raw.timer = data.timer;
         if (Array.isArray(data.subjects)) raw.subjects = data.subjects;
         if (data.currentSubject) raw.currentSubject = data.currentSubject;
@@ -344,9 +385,6 @@
       }
       localStorage.setItem(KEY, JSON.stringify(raw));
       populateSubjectsDropdown(raw);
-      if (raw.lang && !localStorage.getItem(LANG_KEY)) {
-        applyLanguage(raw.lang);
-      }
       return data;
     }
 
@@ -598,20 +636,22 @@
     }
 
     function nextQ() {
+      const t = I18N[getCurrentLang()] || I18N.om;
       clearTimeout(autoNextTimer);
       if (idx < questions.length - 1) { idx++; saveDraft(); renderQ(); }
-      else { alert("Kun gaaffii dhumaa ti. Xumuri (Submit) tuqi."); }
+      else { alert(t.lastQAlert); }
     }
 
     function registerViolation(reason) {
       if (!examActive || isSubmitting) return;
+      const t = I18N[getCurrentLang()] || I18N.om;
       warnings++;
       updateWarningBadge();
       saveDraft();
       if (warnings >= MAX_WARNINGS) {
         submitExam('violation:' + reason);
       } else {
-        alert(`Akeekkachiisa (${warnings}/${MAX_WARNINGS}): Xumuri (Submit) malee ba'uun hin danda'amu!`);
+        alert(`${t.warnPrefix} (${warnings}/${MAX_WARNINGS}): ${t.warnAlert}`);
         enterFullscreenLock();
       }
     }
@@ -680,6 +720,7 @@
 
     function submitExam(reason = 'manual') {
       if (isSubmitting) return;
+      const t = I18N[getCurrentLang()] || I18N.om;
       isSubmitting = true;
       examActive = false;
       clearInterval(timerId);
@@ -723,7 +764,7 @@
       document.getElementById('examCard').classList.add('hidden');
       document.getElementById('resultCard').classList.remove('hidden');
       document.getElementById('resSummary').innerText =
-        `${student.name} (${student.grade}${student.section}) — Qabxii: ${score} / ${questions.length}`;
+        `${student.name} (${student.grade}${student.section}) — ${t.scoreLabel}: ${score} / ${questions.length}`;
     }
 
     window.addEventListener('storage', (e) => {
