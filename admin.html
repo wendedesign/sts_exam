@@ -8,36 +8,23 @@
   <style>
     * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
     body {
-      margin: 0;
-      min-height: 100vh;
-      padding: 18px;
-      color: #0f172a;
+      margin: 0; min-height: 100vh; padding: 18px; color: #0f172a;
       background: linear-gradient(135deg, rgba(15, 23, 42, 0.72), rgba(29, 78, 216, 0.58), rgba(14, 165, 233, 0.52)), url('./image.jpg') center/cover no-repeat fixed;
     }
     .wrap { max-width: 1260px; margin: auto; }
     .card {
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(12px);
-      border-radius: 18px;
-      padding: 20px;
-      border: 1px solid rgba(255, 255, 255, 0.55);
+      background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(12px);
+      border-radius: 18px; padding: 20px; border: 1px solid rgba(255, 255, 255, 0.55);
       box-shadow: 0 18px 40px rgba(2, 6, 23, 0.32);
     }
     h2, h3 { margin: 0 0 12px; color: #1e3a8a; }
     input, select, textarea, button {
-      width: 100%;
-      padding: 10px 12px;
-      margin: 6px 0;
-      border-radius: 10px;
-      border: 1px solid #cbd5e1;
-      font-size: 14px;
+      width: 100%; padding: 10px 12px; margin: 6px 0;
+      border-radius: 10px; border: 1px solid #cbd5e1; font-size: 14px;
     }
     button {
       background: linear-gradient(135deg, #2563eb, #1d4ed8);
-      color: #fff;
-      border: none;
-      font-weight: 700;
-      cursor: pointer;
+      color: #fff; border: none; font-weight: 700; cursor: pointer;
     }
     button:hover { filter: brightness(1.06); }
     button:disabled { opacity: 0.6; cursor: not-allowed; }
@@ -51,29 +38,15 @@
     .status { font-size: 13px; color: #334155; margin-top: 6px; font-weight: 600; }
     .chip-list { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; }
     .chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: #eff6ff;
-      color: #1e3a8a;
-      border: 1px solid #bfdbfe;
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 700;
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #eff6ff; color: #1e3a8a; border: 1px solid #bfdbfe;
+      padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 700;
     }
     .chip button { width: auto; margin: 0; padding: 2px 7px; border-radius: 999px; background: #dc2626; font-size: 12px; }
     .check-grid { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0 12px; }
     .check-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: #f8fafc;
-      border: 1px solid #cbd5e1;
-      padding: 8px 12px;
-      border-radius: 10px;
-      font-size: 14px;
-      cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px; background: #f8fafc;
+      border: 1px solid #cbd5e1; padding: 8px 12px; border-radius: 10px; font-size: 14px; cursor: pointer;
     }
     .check-item input { width: auto; margin: 0; }
     table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
@@ -81,14 +54,8 @@
     th { background: #eff6ff; color: #1e3a8a; }
     #subjectQList, #qCount { display: none !important; }
     .qr-box {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      background: #f8fafc;
-      border: 1px solid #cbd5e1;
-      border-radius: 14px;
-      padding: 14px;
+      display: flex; flex-direction: column; align-items: center; text-align: center;
+      background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 14px; padding: 14px;
     }
     .qr-box img { width: 170px; height: 170px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; }
     .admin-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start; }
@@ -96,15 +63,8 @@
     .span-2 { grid-column: span 2; }
     .span-3 { grid-column: 1 / -1; }
     .token-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; padding: 12px; margin-top: 8px; }
-    @media (max-width: 1024px) {
-      .admin-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .span-3 { grid-column: 1 / -1; }
-    }
-    @media (max-width: 680px) {
-      body { padding: 12px; }
-      .admin-grid { grid-template-columns: 1fr; }
-      .span-1, .span-2, .span-3 { grid-column: 1 / -1; }
-    }
+    @media (max-width: 1024px) { .admin-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .span-3 { grid-column: 1 / -1; } }
+    @media (max-width: 680px) { body { padding: 12px; } .admin-grid { grid-template-columns: 1fr; } .span-1, .span-2, .span-3 { grid-column: 1 / -1; } }
   </style>
 </head>
 <body>
@@ -138,6 +98,7 @@
               <select id="lang" onchange="saveCfg()">
                 <option value="om">Afaan Oromoo</option>
                 <option value="en">English</option>
+                <option value="am">አማርኛ</option>
               </select>
             </div>
             <div>
@@ -149,18 +110,23 @@
               <input type="number" id="timer" min="1" value="30" onchange="saveCfg()">
             </div>
           </div>
+
           <label class="check-item" style="margin-top:8px;">
-            <input type="checkbox" id="allowReview" onchange="saveCfg()"> Eeyyama mirkaneessa deebii barataaf kenni (Allow Answer Review)
+            <input type="checkbox" id="allowReview" onchange="saveCfg()">
+            Eeyyama mirkaneessa deebii barataaf kenni (Allow Answer Review)
           </label>
+
           <div class="row" style="margin-top:8px;">
             <input type="password" id="newAdminPass" placeholder="Password Admin haaraa">
             <button class="btn-green" onclick="changeAdminPass()" id="t_changePass">Password Admin Jijjiiri</button>
           </div>
+
           <div class="row" style="margin-top:8px;">
             <button id="publishBtn" onclick="publishToGitHub(false)">Amma Maxxansi (question.json)</button>
             <button class="btn-green" onclick="exportQuestionJson()">question.json Buufadhu</button>
             <button class="btn-slate" onclick="toggleTokenBox()">Token GitHub Jijjiiri / Haqi</button>
           </div>
+
           <div id="ghTokenBox" class="token-box hidden">
             <div class="row">
               <input type="password" id="ghTokenInput" placeholder="GitHub Fine-grained PAT (Contents: Read & write)">
@@ -187,14 +153,13 @@
               <label>Gosa Barnootaa Filadhu</label>
               <select id="qSubjectSelect" onchange="onSubjectChange()"></select>
             </div>
-            <div>
-              <p id="qCount" style="margin:24px 0 0; font-weight:700; color:#1e3a8a;"></p>
-            </div>
+            <div><p id="qCount" style="margin:24px 0 0; font-weight:700; color:#1e3a8a;"></p></div>
           </div>
-          <textarea id="bulkQ" rows="5" placeholder="Haala barbaadde dhaan galchi (tartiibni hin jijjiiramu):&#10;1. Magaalaan Oromiyaa kami?&#10;A) Finfinnee  B) Adaamaa  C) Jimma  D) Mattuu&#10;Deebii: A"></textarea>
+          <textarea id="bulkQ" rows="5" placeholder="1. Magaalaan Oromiyaa kami?&#10;A) Finfinnee  B) Adaamaa  C) Jimma  D) Mattuu&#10;Deebii: A"></textarea>
           <button onclick="addQ()" id="t_addQ">Gaaffilee Olkaa'i</button>
+
           <h3 id="t_ansTitle" style="margin-top:14px;">Deebii Galchuu (Answer Key)</h3>
-          <textarea id="bulkAns" rows="2" placeholder="1,a 2,b 3,c 4,d (ykn 1: A; 2 - B; 3. C)"></textarea>
+          <textarea id="bulkAns" rows="2" placeholder="1,a 2,b 3,c 4,d"></textarea>
           <div class="row">
             <button class="btn-green" onclick="applyAns()" id="t_addAns">Deebii Olkaa'i</button>
             <button class="btn-red" onclick="clearQ()" id="t_clearQ">Gaaffilee Gosa Kanaa Haqi</button>
@@ -204,9 +169,6 @@
 
         <div class="card span-2">
           <h3>Eeyyama Gosa Barnootaa Barataaf Kennuu (Student Access)</h3>
-          <p class="status" style="margin-bottom:8px;">
-            Barataan kutaa/daree ykn maqaa isaatiin gosa barnootaa kam akka qoramu asitti eeyyami.
-          </p>
           <div class="row">
             <input type="text" id="permName" placeholder="Maqaa Barataa (ykn * hundaaf)">
             <input type="text" id="permGrade" placeholder="Kutaa (Fkn: 10)">
@@ -216,9 +178,7 @@
           <button class="btn-green" onclick="saveStudentPermission()">Eeyyama Kuusi / Haaromsi</button>
           <div style="overflow-x:auto;">
             <table id="permTable">
-              <thead>
-                <tr><th>Barataa</th><th>Kutaa</th><th>Daree</th><th>Gosa Eeyyamame</th><th>Gocha</th></tr>
-              </thead>
+              <thead><tr><th>Barataa</th><th>Kutaa</th><th>Daree</th><th>Gosa Eeyyamame</th><th>Gocha</th></tr></thead>
               <tbody></tbody>
             </table>
           </div>
@@ -232,9 +192,7 @@
           </div>
           <div style="overflow-x:auto;">
             <table id="resTable">
-              <thead>
-                <tr><th>Maqaa</th><th>Kutaa</th><th>Daree</th><th>Gosa</th><th>Qabxii</th><th>Guyyaa</th></tr>
-              </thead>
+              <thead><tr><th>Maqaa</th><th>Kutaa</th><th>Daree</th><th>Gosa</th><th>Qabxii</th><th>Guyyaa</th></tr></thead>
               <tbody></tbody>
             </table>
           </div>
@@ -242,9 +200,7 @@
           <h3 style="margin-top:16px;">Eeyyama Irra-Deebi'ee Qoramuu (Attempt Lock)</h3>
           <div style="overflow-x:auto;">
             <table id="attemptTable">
-              <thead>
-                <tr><th>Barataa</th><th>Haala</th><th>Gocha</th></tr>
-              </thead>
+              <thead><tr><th>Barataa</th><th>Haala</th><th>Gocha</th></tr></thead>
               <tbody></tbody>
             </table>
           </div>
@@ -256,46 +212,63 @@
   <script>
     const KEY = 'offline_exam_bank_v1';
     const ATTEMPTS_KEY = 'sts_exam_attempts_v1';
+    const LANG_KEY = 'sts_exam_lang';
     const CHANNEL_NAME = 'sts_exam_sync_v1';
     const syncChannel = ('BroadcastChannel' in window) ? new BroadcastChannel(CHANNEL_NAME) : null;
     const GH_CFG = { owner: 'wendedesign', repo: 'sts_exam', branch: 'main', path: 'question.json', tokenKey: 'sts_gh_token_v1' };
 
     const TXT = {
       om: {
-        loginTitle: "Seensa Admin", loginBtn: "Seeni", panelTitle: "Bulchiinsa Qormaataa", logout: "Bahi",
-        settings: "Qindaa'ina", langLbl: "Qooqa (Language)", examPassLbl: "Password Qormaataa",
-        timerLbl: "Yeroo (Daqiiqaa)", changePass: "Password Admin Jijjiiri", qTitle: "Gaaffilee Galchuu",
-        addQ: "Gaaffilee Olkaa'i", ansTitle: "Deebii Galchuu (Answer Key)", addAns: "Deebii Olkaa'i",
-        clearQ: "Gaaffilee Gosa Kanaa Haqi", resTitle: "Bu'aa Barattootaa", export: "CSV Download Godhi",
-        clearRes: "Bu'aa Haqi"
+        loginTitle: "Seensa Admin", loginBtn: "Seeni", panelTitle: "Bulchiinsa Qormaataa",
+        logout: "Bahi", settings: "Qindaa'ina", langLbl: "Qooqa (Language)",
+        examPassLbl: "Password Qormaataa", timerLbl: "Yeroo (Daqiiqaa)",
+        changePass: "Password Admin Jijjiiri", qTitle: "Gaaffilee Galchuu",
+        addQ: "Gaaffilee Olkaa'i", ansTitle: "Deebii Galchuu (Answer Key)",
+        addAns: "Deebii Olkaa'i", clearQ: "Gaaffilee Gosa Kanaa Haqi",
+        resTitle: "Bu'aa Barattootaa", export: "CSV Download Godhi", clearRes: "Bu'aa Haqi"
       },
       en: {
-        loginTitle: "Admin Login", loginBtn: "Login", panelTitle: "Exam Admin Panel", logout: "Logout",
-        settings: "Settings", langLbl: "Language", examPassLbl: "Exam Password",
-        timerLbl: "Timer (Minutes)", changePass: "Change Admin Password", qTitle: "Import Questions",
-        addQ: "Save Questions", ansTitle: "Import Answer Key", addAns: "Save Answer Key",
-        clearQ: "Clear Subject Questions", resTitle: "Student Results", export: "Download CSV",
-        clearRes: "Clear Results"
+        loginTitle: "Admin Login", loginBtn: "Login", panelTitle: "Exam Admin Panel",
+        logout: "Logout", settings: "Settings", langLbl: "Language",
+        examPassLbl: "Exam Password", timerLbl: "Timer (Minutes)",
+        changePass: "Change Admin Password", qTitle: "Import Questions",
+        addQ: "Save Questions", ansTitle: "Import Answer Key",
+        addAns: "Save Answer Key", clearQ: "Clear Subject Questions",
+        resTitle: "Student Results", export: "Download CSV", clearRes: "Clear Results"
+      },
+      am: {
+        loginTitle: "የአስተዳዳሪ መግቢያ", loginBtn: "ግባ", panelTitle: "የፈተና አስተዳደር",
+        logout: "ውጣ", settings: "ቅንብሮች", langLbl: "ቋንቋ (Language)",
+        examPassLbl: "የፈተና ይለፍ ቃል", timerLbl: "ጊዜ (ደቂቃ)",
+        changePass: "የአስተዳዳሪ ይለፍ ቃል ቀይር", qTitle: "ጥያቄዎች ማስገቢያ",
+        addQ: "ጥያቄዎች አስቀምጥ", ansTitle: "መልስ ማስገቢያ (Answer Key)",
+        addAns: "መልስ አስቀምጥ", clearQ: "የዚህን ትምህርት ጥያቄዎች አጽዳ",
+        resTitle: "የተማሪዎች ውጤት", export: "CSV አውርድ", clearRes: "ውጤት አጽዳ"
       }
     };
+
+    async function sha256Hex(text) {
+      if (!window.crypto || !crypto.subtle) return '';
+      const clean = String(text || '').trim();
+      if (!clean) return '';
+      const buf = new TextEncoder().encode(clean);
+      const digest = await crypto.subtle.digest('SHA-256', buf);
+      return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
 
     function verifyBackgroundImage() {
       const probe = new Image();
       probe.onload = () => {
         document.body.style.backgroundImage = "linear-gradient(135deg, rgba(15, 23, 42, 0.72), rgba(29, 78, 216, 0.58), rgba(14, 165, 233, 0.52)), url('./image.jpg')";
       };
-      probe.onerror = () => {
-        setSyncStatus('Hubachiisa: image.jpg repo keessatti hin argamne; suuraa image.jpg ol baasi.');
-      };
       probe.src = './image.jpg?t=' + Date.now();
     }
 
     function renderExamQr() {
       const examUrl = new URL('exam.html', window.location.href).href;
-      const qrApi = 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=' + encodeURIComponent(examUrl);
       const img = document.getElementById('examQrImg');
       const txt = document.getElementById('examQrUrl');
-      if (img) img.src = qrApi;
+      if (img) img.src = 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=' + encodeURIComponent(examUrl);
       if (txt) txt.textContent = examUrl;
     }
 
@@ -323,14 +296,14 @@
       if (Array.isArray(d.questions) && d.questions.length && !questionsBySubject[subjects[0]]) {
         questionsBySubject[subjects[0]] = d.questions;
       }
-      subjects.forEach(sub => {
-        if (!Array.isArray(questionsBySubject[sub])) questionsBySubject[sub] = [];
-      });
+      subjects.forEach(sub => { if (!Array.isArray(questionsBySubject[sub])) questionsBySubject[sub] = []; });
       const currentSubject = subjects.includes(d.currentSubject) ? d.currentSubject : subjects[0];
+      const lang = TXT[d.lang] ? d.lang : (localStorage.getItem(LANG_KEY) || 'om');
       return {
         adminPass: d.adminPass || 'wende12',
-        lang: d.lang || 'om',
+        lang,
         examPass: d.examPass || '',
+        examPassHash: d.examPassHash || '',
         timer: d.timer || 30,
         allowReview: Boolean(d.allowReview),
         subjects,
@@ -343,23 +316,28 @@
     }
 
     function loadStore() {
-      return normalizeStore(JSON.parse(localStorage.getItem(KEY) || '{}'));
+      try { return normalizeStore(JSON.parse(localStorage.getItem(KEY) || '{}')); }
+      catch (_) { return normalizeStore({}); }
     }
 
     function saveStore(d, reason = 'update') {
       const norm = normalizeStore(d);
       const payload = { ...norm, questions: norm.questionsBySubject[norm.currentSubject] || [], updatedAt: Date.now() };
       localStorage.setItem(KEY, JSON.stringify(payload));
-      if (syncChannel) syncChannel.postMessage({ type: 'EXAM_BANK_UPDATED', reason, updatedAt: payload.updatedAt });
+      localStorage.setItem(LANG_KEY, norm.lang);
+      if (syncChannel) {
+        try { syncChannel.postMessage({ type: 'EXAM_BANK_UPDATED', reason, lang: norm.lang, updatedAt: payload.updatedAt }); } catch (_) {}
+      }
     }
 
-    function buildPublishPayload(d) {
+    async function buildPublishPayload(d) {
       const norm = normalizeStore(d);
+      const examPassHash = norm.examPass ? await sha256Hex(norm.examPass) : (norm.examPassHash || '');
       return {
         version: Date.now(),
         updatedAt: new Date().toISOString(),
         lang: norm.lang,
-        examPass: norm.examPass,
+        examPassHash,
         timer: norm.timer,
         allowReview: norm.allowReview,
         subjects: norm.subjects,
@@ -370,14 +348,12 @@
       };
     }
 
-    function exportQuestionJson() {
-      const payload = buildPublishPayload(loadStore());
+    async function exportQuestionJson() {
+      const payload = await buildPublishPayload(loadStore());
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = url;
-      a.download = 'question.json';
-      a.click();
+      a.href = url; a.download = 'question.json'; a.click();
       URL.revokeObjectURL(url);
     }
 
@@ -428,60 +404,47 @@
     }
 
     function autoPublishIfTokenExists() {
-      if (localStorage.getItem(GH_CFG.tokenKey)) {
-        publishToGitHub(true);
-      } else {
-        setSyncStatus('Local irratti kuufameera (Token GitHub hin galle).');
-      }
+      if (localStorage.getItem(GH_CFG.tokenKey)) publishToGitHub(true);
+      else setSyncStatus('Local irratti kuufameera (Token GitHub hin galle).');
     }
 
     async function publishToGitHub(silent = false) {
       const btn = document.getElementById('publishBtn');
       const token = getGhToken(true);
       if (!token) {
-        setSyncStatus('Haala GitHub: Token hin galle! "Token GitHub Jijjiiri" tuqii galchi.');
+        setSyncStatus('Haala GitHub: Token hin galle!');
         alert('Token GitHub (Contents: Read & write) galchi.');
         return;
       }
-
       if (btn) btn.disabled = true;
       setSyncStatus('Haala GitHub: Gara question.json ergaa jira...');
-
       try {
-        const payload = buildPublishPayload(loadStore());
+        const payload = await buildPublishPayload(loadStore());
         const totalQs = Object.values(payload.questionsBySubject).reduce((s, a) => s + (a?.length || 0), 0);
         const apiUrl = `https://api.github.com/repos/${GH_CFG.owner}/${GH_CFG.repo}/contents/${GH_CFG.path}`;
-        const headers = {
-          'Authorization': `Bearer ${token}`,
-          'Accept': 'application/vnd.github+json',
-          'Content-Type': 'application/json'
-        };
-
+        const headers = { 'Authorization': `Bearer ${token}`, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json' };
         let sha = null;
         const getRes = await fetch(`${apiUrl}?ref=${GH_CFG.branch}&t=${Date.now()}`, { headers, cache: 'no-store' });
-        if (getRes.ok) {
-          sha = (await getRes.json()).sha;
-        } else if (getRes.status === 401 || getRes.status === 403) {
+        if (getRes.ok) sha = (await getRes.json()).sha;
+        else if (getRes.status === 401 || getRes.status === 403) {
           localStorage.removeItem(GH_CFG.tokenKey);
-          throw new Error('Token GitHub dogoggora ykn eeyyama (Contents: Read & write) hin qabu. Haqameera; irra-deebi\'ii galchi.');
-        } else if (getRes.status !== 404) {
-          throw new Error(`GET ${getRes.status}: ${await getRes.text()}`);
-        }
+          throw new Error('Token GitHub dogoggora ykn eeyyama hin qabu.');
+        } else if (getRes.status !== 404) throw new Error(`GET ${getRes.status}`);
 
-        const body = {
-          message: `Publish question.json (${payload.subjects.length} subjects, ${totalQs} Qs)`,
-          content: toBase64Utf8(JSON.stringify(payload, null, 2)),
-          branch: GH_CFG.branch
-        };
+        const body = { message: `Publish question.json (${payload.lang}, ${totalQs} Qs)`, content: toBase64Utf8(JSON.stringify(payload, null, 2)), branch: GH_CFG.branch };
         if (sha) body.sha = sha;
-
         const putRes = await fetch(apiUrl, { method: 'PUT', headers, body: JSON.stringify(body) });
-        if (!putRes.ok) throw new Error(`${putRes.status}: ${await putRes.text()}`);
+        if (!putRes.ok) throw new Error(`${putRes.status}`);
 
-        setSyncStatus(`Haala GitHub: Ergameera! (${payload.subjects.length} gosa, ${totalQs} gaaffii, ${new Date().toLocaleTimeString()})`);
-        if (syncChannel) syncChannel.postMessage({ type: 'GITHUB_PUBLISHED', version: payload.version });
+        setSyncStatus(`Haala GitHub: Ergameera! (${payload.lang}, ${totalQs} gaaffii, ${new Date().toLocaleTimeString()})`);
+        if (syncChannel) {
+          try {
+            syncChannel.postMessage({ type: 'LANG_CHANGED', lang: payload.lang });
+            syncChannel.postMessage({ type: 'GITHUB_PUBLISHED', version: payload.version });
+          } catch (_) {}
+        }
         await triggerSwAutoRefresh(payload.version);
-        if (!silent) alert('Gaaffileen gara question.json ergamaniiru! Barataan yoo haaromsu (refresh) dafee arga.');
+        if (!silent) alert('Gaaffileen gara question.json ergamaniiru!');
       } catch (err) {
         setSyncStatus(`Haala GitHub: DOGOGGORA - ${err.message}`);
         alert(`Gara barataatti erguun kufe: ${err.message}`);
@@ -491,7 +454,10 @@
     }
 
     function applyLang(lang) {
-      const t = TXT[lang] || TXT.om;
+      const code = TXT[lang] ? lang : 'om';
+      const t = TXT[code];
+      document.documentElement.lang = code;
+      localStorage.setItem(LANG_KEY, code);
       Object.keys(t).forEach(k => {
         const el = document.getElementById('t_' + k);
         if (el) el.innerText = t[k];
@@ -505,9 +471,7 @@
         verifyBackgroundImage();
         renderExamQr();
         render();
-      } else {
-        alert("Password dogoggora!");
-      }
+      } else alert("Password dogoggora!");
     }
 
     function addSubject() {
@@ -563,7 +527,8 @@
     }
 
     function loadAttempts() {
-      try { return JSON.parse(localStorage.getItem(ATTEMPTS_KEY) || '{}'); } catch (_) { return {}; }
+      try { return JSON.parse(localStorage.getItem(ATTEMPTS_KEY) || '{}'); }
+      catch (_) { return {}; }
     }
 
     function resetAttempt(key) {
@@ -639,14 +604,18 @@
       autoPublishIfTokenExists();
     }
 
-    function saveCfg() {
+    async function saveCfg() {
       const d = loadStore();
       d.lang = document.getElementById('lang').value;
       d.examPass = document.getElementById('examPass').value.trim();
+      d.examPassHash = d.examPass ? await sha256Hex(d.examPass) : '';
       d.timer = parseInt(document.getElementById('timer').value, 10) || 30;
       d.allowReview = Boolean(document.getElementById('allowReview').checked);
       saveStore(d, 'config');
       applyLang(d.lang);
+      if (syncChannel) {
+        try { syncChannel.postMessage({ type: 'LANG_CHANGED', lang: d.lang }); } catch (_) {}
+      }
       autoPublishIfTokenExists();
     }
 
@@ -663,59 +632,32 @@
     function parseFlexibleQuestions(rawText, subject) {
       const cleaned = String(rawText || '').replace(/\r\n/g, '\n').replace(/\u00a0/g, ' ').trim();
       if (!cleaned) return { items: [], skippedCount: 0 };
-
       const lines = cleaned.split('\n').map(l => l.trim()).filter(Boolean);
-      const items = [];
-      let skippedCount = 0;
-
+      const items = []; let skippedCount = 0;
       const isQuestionStart = l => /^(?:Q(?:uestion)?\s*)?\d+\s*[\.):=-]\s+/i.test(l) && !/^[A-Da-d]\s*[\.):=-]\s+/.test(l);
       const isOptionLine = l => /^[A-Da-d]\s*[\.):=-]\s*/.test(l);
       const isAnswerLine = l => /^(?:ans(?:wer)?|key|deebii|correct)\s*[:=-]\s*([A-Da-d])\b/i.test(l);
       let current = null;
-
       const flush = () => {
         if (!current) return;
         const opts = current.opts || {};
         if (current.q && current.q.trim() && opts.A && opts.B && opts.C && opts.D) {
-          items.push({
-            subject,
-            q: current.q.replace(/\s+/g, ' ').trim(),
-            opts: {
-              A: opts.A.replace(/\s+/g, ' ').trim(),
-              B: opts.B.replace(/\s+/g, ' ').trim(),
-              C: opts.C.replace(/\s+/g, ' ').trim(),
-              D: opts.D.replace(/\s+/g, ' ').trim()
-            },
-            ans: (current.ans || '').toUpperCase()
-          });
-        } else {
-          skippedCount++;
-        }
+          items.push({ subject, q: current.q.replace(/\s+/g, ' ').trim(), opts: { A: opts.A.trim(), B: opts.B.trim(), C: opts.C.trim(), D: opts.D.trim() }, ans: (current.ans || '').toUpperCase() });
+        } else skippedCount++;
         current = null;
       };
-
       for (const line of lines) {
         if (line.includes('|')) {
           flush();
           const p = line.split('|').map(x => x.trim());
           if (p.length >= 5 && p[0] && p[1] && p[2] && p[3] && p[4]) {
             const ansToken = (p[5] || '').match(/[A-Da-d]/);
-            items.push({
-              subject,
-              q: p[0].replace(/^(?:Q(?:uestion)?\s*)?\d+\s*[\.):=-]\s+/i, '').trim(),
-              opts: { A: p[1], B: p[2], C: p[3], D: p[4] },
-              ans: ansToken ? ansToken[0].toUpperCase() : ''
-            });
-          } else {
-            skippedCount++;
-          }
+            items.push({ subject, q: p[0].replace(/^(?:Q(?:uestion)?\s*)?\d+\s*[\.):=-]\s+/i, '').trim(), opts: { A: p[1], B: p[2], C: p[3], D: p[4] }, ans: ansToken ? ansToken[0].toUpperCase() : '' });
+          } else skippedCount++;
           continue;
         }
         const ansMatch = line.match(/^(?:ans(?:wer)?|key|deebii|correct)\s*[:=-]\s*([A-Da-d])\b/i);
-        if (ansMatch) {
-          if (current) current.ans = ansMatch[1].toUpperCase();
-          continue;
-        }
+        if (ansMatch) { if (current) current.ans = ansMatch[1].toUpperCase(); continue; }
         const inlineOpts = [...line.matchAll(/(?:^|\s)([A-Da-d])\s*[\.):=-]\s*/g)];
         if (inlineOpts.length >= 2 && !isQuestionStart(line) && current?.q) {
           inlineOpts.forEach((m, i) => {
@@ -753,15 +695,12 @@
       const sub = document.getElementById('qSubjectSelect').value || d.currentSubject;
       d.currentSubject = sub;
       const { items, skippedCount } = parseFlexibleQuestions(raw, sub);
-      if (!items.length) return alert("Gaaffileen sirnaan hin dubbifamne. A, B, C, D guutuu ta'uu mirkaneessi.");
+      if (!items.length) return alert("Gaaffileen sirnaan hin dubbifamne.");
       d.questionsBySubject[sub] = [...(d.questionsBySubject[sub] || []), ...items];
       saveStore(d, 'questions_added');
       document.getElementById('bulkQ').value = '';
       render();
-      const msg = skippedCount > 0
-        ? `Gaaffilee ${items.length} dabalameera (${skippedCount} A-D hin guunne waan ta'eef darbeera).`
-        : `Gaaffilee ${items.length} gosa "${sub}" jalatti dabalameera.`;
-      alert(msg);
+      alert(skippedCount > 0 ? `Gaaffilee ${items.length} dabalameera (${skippedCount} darbeera).` : `Gaaffilee ${items.length} gosa "${sub}" jalatti dabalameera.`);
       autoPublishIfTokenExists();
     }
 
@@ -773,7 +712,7 @@
       while ((m = pairRegex.exec(cleaned)) !== null) map.set(Number(m[1]), m[2].toUpperCase());
       if (!map.size) {
         const letters = cleaned.match(/\b[A-Da-d]\b/g) || [];
-        letters.forEach((L, idx) => map.set(idx + 1, L.toUpperCase()));
+        letters.forEach((L, i) => map.set(i + 1, L.toUpperCase()));
       }
       return map;
     }
@@ -786,16 +725,9 @@
       const list = d.questionsBySubject[sub] || [];
       const ansMap = normalizeAnswerKeyInput(raw);
       let updated = 0;
-      ansMap.forEach((ans, qNum) => {
-        const q = list[qNum - 1];
-        if (q) { q.ans = ans; updated++; }
-      });
-      const normalizedPreview = Array.from(ansMap.entries())
-        .sort((a, b) => a[0] - b[0])
-        .map(([n, a]) => `${n},${a.toLowerCase()}`)
-        .join(' ');
+      ansMap.forEach((ans, qNum) => { const q = list[qNum - 1]; if (q) { q.ans = ans; updated++; } });
       saveStore(d, 'answers_updated');
-      document.getElementById('bulkAns').value = normalizedPreview;
+      document.getElementById('bulkAns').value = Array.from(ansMap.entries()).sort((a, b) => a[0] - b[0]).map(([n, a]) => `${n},${a.toLowerCase()}`).join(' ');
       render();
       alert(`Deebiin gaaffilee ${updated} gosa "${sub}" jalatti haaromfameera.`);
       autoPublishIfTokenExists();
@@ -809,9 +741,7 @@
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = url;
-      a.download = 'exam_results.csv';
-      a.click();
+      a.href = url; a.download = 'exam_results.csv'; a.click();
       URL.revokeObjectURL(url);
     }
 
@@ -822,6 +752,22 @@
       saveStore(d, 'results_cleared');
       render();
       setSyncStatus("Bu'aan barattootaa local irratti haqameera.");
+    }
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === KEY || e.key === ATTEMPTS_KEY) {
+        if (!document.getElementById('panel').classList.contains('hidden')) render();
+      } else if (e.key === LANG_KEY && e.newValue) {
+        applyLang(e.newValue);
+      }
+    });
+
+    if (syncChannel) {
+      syncChannel.onmessage = (ev) => {
+        if (!ev.data) return;
+        if (ev.data.type === 'LANG_CHANGED' && ev.data.lang) applyLang(ev.data.lang);
+        if (ev.data.type === 'exam_submitted' && !document.getElementById('panel').classList.contains('hidden')) render();
+      };
     }
   </script>
 </body>
