@@ -2,9 +2,11 @@
 <html lang="om">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Qormaata Barattootaa (Exam)</title>
   <link rel="manifest" href="manifest.json">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#1e3a8a">
   <style>
     * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
     body {
@@ -67,7 +69,7 @@
   <div class="wrap">
     <div id="startCard" class="card">
       <h2>Galmee Barataa</h2>
-      <p class="muted">Maqaa, kutaa, daree fi password qormaataa (yoo jiraate) galchuun eegali. Yeroo jalqabde ba'anii deebi'uun hin danda'amu.</p>
+      <p class="muted">Maqaa, kutaa, daree fi password qormaataa (yoo jiraate) galchuun eegali. Yeroo jalqabde fullscreen ta'a; Xumuri (Submit) malee ba'uun hin danda'amu.</p>
       <input type="text" id="stuName" placeholder="Maqaa Guutuu">
       <div style="display:flex; gap:10px; flex-wrap:wrap;">
         <input type="text" id="stuGrade" placeholder="Kutaa (Fkn: 10)" style="flex:1; min-width:140px;">
@@ -119,6 +121,7 @@
     let currentAttemptKey = '';
     let warnings = 0;
     let isSubmitting = false;
+    let examActive = false;
 
     function buildAttemptKey(name, grade, section, subject = '') {
       return [name, grade, section, subject]
@@ -210,6 +213,18 @@
       }));
     }
 
+    async function enterFullscreenLock() {
+      const el = document.documentElement;
+      try {
+        if (!document.fullscreenElement && el.requestFullscreen) {
+          await el.requestFullscreen({ navigationUI: 'hide' });
+        }
+      } catch (_) {}
+      try {
+        history.pushState({ examLock: true }, '', location.href);
+      } catch (_) {}
+    }
+
     async function startExam() {
       const name = document.getElementById('stuName').value.trim();
       const grade = document.getElementById('stuGrade').value.trim();
@@ -257,6 +272,8 @@
       answers = {};
       idx = 0;
       warnings = 0;
+      isSubmitting = false;
+      examActive = true;
       remainingSec = (parseInt(store.timer, 10) || 30) * 60;
       saveDraft();
 
@@ -264,6 +281,7 @@
       document.getElementById('resultCard').classList.add('hidden');
       document.getElementById('examCard').classList.remove('hidden');
 
+      await enterFullscreenLock();
       updateWarningBadge();
       renderQ();
       updateTimer();
@@ -337,32 +355,53 @@
     }
 
     function registerViolation(reason) {
-      if (isSubmitting) return;
-      if (document.getElementById('examCard').classList.contains('hidden')) return;
+      if (!examActive || isSubmitting) return;
       warnings++;
       updateWarningBadge();
       saveDraft();
       if (warnings >= MAX_WARNINGS) {
         submitExam('violation:' + reason);
       } else {
-        alert(`Akeekkachiisa (${warnings}/${MAX_WARNINGS}): Fuula qormaataa keessaa ba'uun ykn copy gochuun hin hayyamamu!`);
+        alert(`Akeekkachiisa (${warnings}/${MAX_WARNINGS}): Xumuri (Submit) malee ba'uun ykn fullscreen cufuu hin danda'amu!`);
+        enterFullscreenLock();
       }
     }
+
+    window.addEventListener('popstate', () => {
+      if (!examActive || isSubmitting) return;
+      try { history.pushState({ examLock: true }, '', location.href); } catch (_) {}
+      registerViolation('back_button');
+    });
+
+    document.addEventListener('fullscreenchange', () => {
+      if (examActive && !isSubmitting && !document.fullscreenElement) {
+        registerViolation('exit_fullscreen');
+      }
+    });
 
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) registerViolation('tab_switch');
     });
 
+    window.addEventListener('beforeunload', (e) => {
+      if (!examActive || isSubmitting) return;
+      e.preventDefault();
+      e.returnValue = '';
+      return '';
+    });
+
+    window.addEventListener('pagehide', () => {
+      if (examActive && !isSubmitting) submitExam('pagehide_auto_submit');
+    });
+
     ['copy', 'cut', 'paste', 'contextmenu', 'dragstart'].forEach(ev => {
       document.addEventListener(ev, (e) => {
-        if (!document.getElementById('examCard').classList.contains('hidden')) {
-          e.preventDefault();
-        }
+        if (examActive && !isSubmitting) e.preventDefault();
       });
     });
 
     document.addEventListener('keydown', (e) => {
-      if (document.getElementById('examCard').classList.contains('hidden')) return;
+      if (!examActive || isSubmitting) return;
       const key = e.key.toLowerCase();
       if ((e.ctrlKey || e.metaKey) && ['c', 'x', 'v', 'u', 's', 'p', 'a'].includes(key)) {
         e.preventDefault();
@@ -387,6 +426,7 @@
     function submitExam(reason = 'manual') {
       if (isSubmitting) return;
       isSubmitting = true;
+      examActive = false;
       clearInterval(timerId);
       clearTimeout(autoNextTimer);
 
@@ -422,6 +462,10 @@
       }
       localStorage.removeItem(DRAFT_KEY);
 
+      if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+
       document.getElementById('examCard').classList.add('hidden');
       document.getElementById('resultCard').classList.remove('hidden');
       document.getElementById('resSummary').innerText = `${student.name} (${student.grade}${student.section}) — Qabxii: ${score} / ${questions.length}`;
@@ -431,7 +475,7 @@
       syncChannel.onmessage = async (ev) => {
         if (ev.data && (ev.data.type === 'GITHUB_PUBLISHED' || ev.data.type === 'EXAM_BANK_UPDATED')) {
           const fresh = await fetchLatestQuestionJson().catch(() => null);
-          if (fresh && fresh.length && !document.getElementById('examCard').classList.contains('hidden')) {
+          if (fresh && fresh.length && examActive) {
             questions = fresh;
             idx = Math.min(idx, questions.length - 1);
             renderQ();
