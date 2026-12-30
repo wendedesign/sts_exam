@@ -101,6 +101,7 @@
     let answers = {};
     let idx = 0;
     let timerId = null;
+    let autoNextTimer = null;
     let remainingSec = 1800;
     let student = {};
 
@@ -222,6 +223,7 @@
 
     function renderQ() {
       const q = questions[idx];
+      if (!q) return;
       document.getElementById('progressBadge').innerText = `Gaaffii ${idx + 1} / ${questions.length}`;
       document.getElementById('qText').innerText = `${idx + 1}. ${q.q}`;
       const box = document.getElementById('optsBox');
@@ -233,12 +235,59 @@
       }).join('');
     }
 
-    function selectAns(L) { answers[idx] = L; saveDraft(); }
-    function prevQ() { if (idx > 0) { idx--; saveDraft(); renderQ(); } }
-    function nextQ() { if (idx < questions.length - 1) { idx++; saveDraft(); renderQ(); } }
+    function selectAns(L) {
+      answers[idx] = L;
+      saveDraft();
+
+      clearTimeout(autoNextTimer);
+      if (idx < questions.length - 1) {
+        autoNextTimer = setTimeout(() => {
+          idx++;
+          saveDraft();
+          renderQ();
+        }, 250);
+      }
+    }
+
+    function prevQ() {
+      clearTimeout(autoNextTimer);
+      if (!questions.length) return;
+      if (idx > 0) {
+        idx--;
+        saveDraft();
+        renderQ();
+      }
+    }
+
+    function nextQ() {
+      clearTimeout(autoNextTimer);
+      if (!questions.length) return;
+      if (idx < questions.length - 1) {
+        idx++;
+        saveDraft();
+        renderQ();
+      } else {
+        alert("Kun gaaffii dhumaa ti. Xumuri (Submit) tuqi.");
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (document.getElementById('examCard').classList.contains('hidden')) return;
+      const k = e.key.toUpperCase();
+      if (['A', 'B', 'C', 'D'].includes(k)) {
+        const input = document.querySelector(`input[name="opt"][value="${k}"]`);
+        if (input) input.checked = true;
+        selectAns(k);
+      } else if (e.key === 'ArrowRight') {
+        nextQ();
+      } else if (e.key === 'ArrowLeft') {
+        prevQ();
+      }
+    });
 
     function submitExam() {
       clearInterval(timerId);
+      clearTimeout(autoNextTimer);
       let score = 0;
       questions.forEach((q, i) => {
         if (q.ans && answers[i] && answers[i].toUpperCase() === String(q.ans).toUpperCase()) score++;
