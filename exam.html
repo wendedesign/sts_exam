@@ -10,44 +10,33 @@
   <style>
     * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
     body {
-      margin: 0;
-      min-height: 100vh;
-      padding: 16px;
-      color: #0f172a;
+      margin: 0; min-height: 100vh; padding: 16px; color: #0f172a;
       background: linear-gradient(135deg, rgba(15, 23, 42, 0.72), rgba(29, 78, 216, 0.58), rgba(14, 165, 233, 0.52)), url('image.jpg') center/cover no-repeat fixed;
     }
     .no-copy, .no-copy * {
-      -webkit-user-select: none !important;
-      -moz-user-select: none !important;
-      -ms-user-select: none !important;
-      user-select: none !important;
+      -webkit-user-select: none !important; -moz-user-select: none !important;
+      -ms-user-select: none !important; user-select: none !important;
       -webkit-touch-callout: none !important;
     }
     .wrap { max-width: 780px; margin: auto; }
     .card {
-      position: relative;
-      background: rgba(255, 255, 255, 0.96);
-      border-radius: 18px;
-      padding: 20px;
-      margin-bottom: 16px;
-      box-shadow: 0 18px 40px rgba(2, 6, 23, 0.25);
-      overflow: hidden;
+      position: relative; background: rgba(255, 255, 255, 0.96);
+      border-radius: 18px; padding: 20px; margin-bottom: 16px;
+      box-shadow: 0 18px 40px rgba(2, 6, 23, 0.25); overflow: hidden;
     }
-    h2, h3 { margin: 0 0 12px; color: #1e3a8a; }
+    h2, h3 { margin: 0 0 8px; color: #1e3a8a; }
+    .form-prompt {
+      margin: 0 0 10px; padding: 8px 12px; border-radius: 10px;
+      background: #eff6ff; border-left: 4px solid #1d4ed8;
+      color: #1e3a8a; font-weight: 700; font-size: 15px;
+    }
     input, select, button {
-      width: 100%;
-      padding: 12px 14px;
-      margin: 7px 0;
-      border-radius: 10px;
-      border: 1px solid #cbd5e1;
-      font-size: 16px;
+      width: 100%; padding: 12px 14px; margin: 7px 0;
+      border-radius: 10px; border: 1px solid #cbd5e1; font-size: 16px;
     }
     button {
       background: linear-gradient(135deg, #2563eb, #1d4ed8);
-      color: #fff;
-      border: none;
-      font-weight: 700;
-      cursor: pointer;
+      color: #fff; border: none; font-weight: 700; cursor: pointer;
     }
     button:hover { filter: brightness(1.06); }
     .btn-green { background: linear-gradient(135deg, #16a34a, #15803d); }
@@ -56,19 +45,35 @@
     .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .badge { background: #eff6ff; color: #1e3a8a; padding: 6px 12px; border-radius: 999px; font-weight: 700; font-size: 14px; }
     .warn-badge { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
-    .opt { display: flex; align-items: center; gap: 10px; padding: 12px 14px; margin: 8px 0; border: 1.5px solid #cbd5e1; border-radius: 12px; cursor: pointer; background: #fff; font-size: 15px; }
+    .opt {
+      display: flex; align-items: center; gap: 10px; padding: 12px 14px;
+      margin: 8px 0; border: 1.5px solid #cbd5e1; border-radius: 12px;
+      cursor: pointer; background: #fff; font-size: 15px;
+    }
     .opt input { width: auto; margin: 0; }
     .nav { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
     .nav > button { flex: 1; min-width: 110px; }
     .muted { color: #475569; font-size: 14px; }
     .err-msg { color: #b91c1c; font-weight: 700; margin-top: 8px; font-size: 14px; }
+    .resume-box {
+      background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 12px;
+      padding: 12px 14px; margin-bottom: 12px;
+    }
   </style>
 </head>
 <body>
   <div class="wrap">
     <div id="startCard" class="card">
-      <h2>Galmee Barataa</h2>
-      <p class="muted">Maqaa, kutaa, daree, gosa barnootaa fi password qormaataa (yoo jiraate) galchuun eegali. Yeroo jalqabde fullscreen ta'a; Xumuri (Submit) malee ba'uun hin danda'amu.</p>
+      <h2 id="formTitle">Galmee Barataa</h2>
+      <p id="formPrompt" class="form-prompt">Odeeffannoo armaan gadii guutaa</p>
+      <p id="formDesc" class="muted">Maqaa, kutaa, daree, gosa barnootaa fi password qormaataa (yoo jiraate) galchuun eegali. Yeroo jalqabde fullscreen ta'a; Xumuri (Submit) malee ba'uun hin danda'amu.</p>
+
+      <div id="resumeBanner" class="resume-box hidden">
+        <b id="resumeTitle">Qormaanni addaan cite jira!</b>
+        <p id="resumeText" class="muted" style="margin:4px 0 8px;"></p>
+        <button id="resumeBtn" type="button" class="btn-green" onclick="resumeDraftExam()">Draft Irraa Itti Fufi</button>
+      </div>
+
       <input type="text" id="stuName" placeholder="Maqaa Guutuu" autocomplete="name">
       <div style="display:flex; gap:10px; flex-wrap:wrap;">
         <input type="text" id="stuGrade" placeholder="Kutaa (Fkn: 10)" style="flex:1; min-width:140px;">
@@ -90,16 +95,16 @@
       <h3 id="qText" style="margin-top:16px;"></h3>
       <div id="optsBox"></div>
       <div class="nav">
-        <button class="btn-gray" onclick="prevQ()">Duraa</button>
-        <button onclick="nextQ()">Itti Aanuu</button>
-        <button class="btn-green" onclick="submitExam('manual')">Xumuri (Submit)</button>
+        <button id="prevBtn" type="button" class="btn-gray" onclick="prevQ()">Duraa</button>
+        <button id="nextBtn" type="button" onclick="nextQ()">Itti Aanuu</button>
+        <button id="submitBtn" type="button" class="btn-green" onclick="submitExam('manual')">Xumuri (Submit)</button>
       </div>
     </div>
 
     <div id="resultCard" class="card hidden">
-      <h2>Bu'aa Qormaataa</h2>
+      <h2 id="resultTitle">Bu'aa Qormaataa</h2>
       <p id="resSummary" style="font-size:18px; font-weight:700; color:#1e3a8a;"></p>
-      <p class="muted">Qormaatni kun cufameera. Deebi'ee seenuun hin danda'amu.</p>
+      <p id="resultNote" class="muted">Qormaatni kun cufameera. Deebi'ee seenuun hin danda'amu.</p>
     </div>
   </div>
 
@@ -108,9 +113,71 @@
     const KEY = 'offline_exam_bank_v1';
     const DRAFT_KEY = 'offline_exam_draft_v1';
     const ATTEMPTS_KEY = 'sts_exam_attempts_v1';
+    const LANG_KEY = 'sts_exam_lang';
     const CHANNEL_NAME = 'sts_exam_sync_v1';
     const MAX_WARNINGS = 3;
+    const AUTO_NEXT_MS = 550;
     const syncChannel = ('BroadcastChannel' in window) ? new BroadcastChannel(CHANNEL_NAME) : null;
+
+    const I18N = {
+      om: {
+        title: 'Galmee Barataa',
+        formPrompt: 'Odeeffannoo armaan gadii guutaa',
+        desc: 'Maqaa, kutaa, daree, gosa barnootaa fi password qormaataa (yoo jiraate) galchuun eegali. Yeroo jalqabde fullscreen ta\'a; Xumuri (Submit) malee ba\'uun hin danda\'amu.',
+        namePh: 'Maqaa Guutuu',
+        gradePh: 'Kutaa (Fkn: 10)',
+        sectionPh: 'Daree (Fkn: A)',
+        passPh: 'Password Qormaataa (yoo bulchaan kaa\'e)',
+        startBtn: 'Qormaata Eegali',
+        resumeTitle: 'Qormaanni addaan cite jira!',
+        resumeBtn: 'Draft Irraa Itti Fufi',
+        prevBtn: 'Duraa',
+        nextBtn: 'Itti Aanuu',
+        submitBtn: 'Xumuri (Submit)',
+        warnPrefix: 'Akeekkachiisa',
+        qPrefix: 'Gaaffii',
+        resultTitle: 'Bu\'aa Qormaataa',
+        resultNote: 'Qormaatni kun cufameera. Deebi\'ee seenuun hin danda\'amu.'
+      },
+      en: {
+        title: 'Student Registration',
+        formPrompt: 'Fill in the information below',
+        desc: 'Enter your name, grade, section, subject, and exam password (if set) to start. Fullscreen locks on start; exiting without Submit is not allowed.',
+        namePh: 'Full Name',
+        gradePh: 'Grade (e.g. 10)',
+        sectionPh: 'Section (e.g. A)',
+        passPh: 'Exam Password (if set by admin)',
+        startBtn: 'Start Exam',
+        resumeTitle: 'An unfinished exam was found!',
+        resumeBtn: 'Resume from Draft',
+        prevBtn: 'Previous',
+        nextBtn: 'Next',
+        submitBtn: 'Submit',
+        warnPrefix: 'Warning',
+        qPrefix: 'Question',
+        resultTitle: 'Exam Result',
+        resultNote: 'This exam is now locked and cannot be reopened.'
+      },
+      am: {
+        title: 'የተማሪ ምዝገባ',
+        formPrompt: 'ከዚህ በታች ያለውን መረጃ ይሙሉ',
+        desc: 'ለመጀመር ስም፣ ክፍል፣ ሴክሽን፣ የትምህርት አይነት እና የፈተና ይለፍ ቃል (ካለ) ያስገቡ። ሲጀምር ሙሉ ስክሪን ይሆናል።',
+        namePh: 'ሙሉ ስም',
+        gradePh: 'ክፍል (ምሳሌ፡ 10)',
+        sectionPh: 'ሴክሽን (ምሳሌ፡ A)',
+        passPh: 'የፈተና ይለፍ ቃል (አስተዳዳሪ ካዘጋጀ)',
+        startBtn: 'ፈተና ጀምር',
+        resumeTitle: 'ያልተጠናቀቀ ፈተና ተገኝቷል!',
+        resumeBtn: 'ከረቂቅ ይቀጥሉ',
+        prevBtn: 'ቀዳሚ',
+        nextBtn: 'ቀጣይ',
+        submitBtn: 'አስረክብ (Submit)',
+        warnPrefix: 'ማስጠንቀቂያ',
+        qPrefix: 'ጥያቄ',
+        resultTitle: 'የፈተና ውጤት',
+        resultNote: 'ይህ ፈተና ተዘግቷል፤ እንደገና መክፈት አይቻልም።'
+      }
+    };
 
     let questions = [];
     let answers = {};
@@ -132,7 +199,8 @@
     }
 
     function loadAttempts() {
-      try { return JSON.parse(localStorage.getItem(ATTEMPTS_KEY) || '{}'); } catch (_) { return {}; }
+      try { return JSON.parse(localStorage.getItem(ATTEMPTS_KEY) || '{}'); }
+      catch (_) { return {}; }
     }
 
     function saveAttempts(obj) {
@@ -144,6 +212,8 @@
         const d = JSON.parse(localStorage.getItem(KEY) || '{}');
         return {
           examPass: d.examPass || '',
+          examPassHash: d.examPassHash || '',
+          lang: d.lang || 'om',
           timer: d.timer || 30,
           subjects: Array.isArray(d.subjects) ? d.subjects : [],
           questions: Array.isArray(d.questions) ? d.questions : [],
@@ -153,8 +223,65 @@
           results: Array.isArray(d.results) ? d.results : []
         };
       } catch (_) {
-        return { examPass: '', timer: 30, subjects: [], questions: [], questionsBySubject: {}, currentSubject: '', permissions: [], results: [] };
+        return {
+          examPass: '', examPassHash: '', lang: 'om', timer: 30, subjects: [],
+          questions: [], questionsBySubject: {}, currentSubject: '',
+          permissions: [], results: []
+        };
       }
+    }
+
+    function getCurrentLang() {
+      const store = loadStore();
+      return localStorage.getItem(LANG_KEY) || store.lang || 'om';
+    }
+
+    function applyLanguage(lang) {
+      const code = I18N[lang] ? lang : 'om';
+      const t = I18N[code];
+      document.documentElement.lang = code;
+      localStorage.setItem(LANG_KEY, code);
+
+      const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = v; };
+      const setPh  = (id, v) => { const el = document.getElementById(id); if (el) el.placeholder = v; };
+
+      setTxt('formTitle', t.title);
+      setTxt('formPrompt', t.formPrompt);
+      setTxt('formDesc', t.desc);
+      setPh('stuName', t.namePh);
+      setPh('stuGrade', t.gradePh);
+      setPh('stuSection', t.sectionPh);
+      setPh('stuPass', t.passPh);
+      setTxt('startBtn', t.startBtn);
+      setTxt('resumeTitle', t.resumeTitle);
+      setTxt('resumeBtn', t.resumeBtn);
+      setTxt('prevBtn', t.prevBtn);
+      setTxt('nextBtn', t.nextBtn);
+      setTxt('submitBtn', t.submitBtn);
+      setTxt('resultTitle', t.resultTitle);
+      setTxt('resultNote', t.resultNote);
+
+      updateWarningBadge();
+      if (examActive && questions.length) renderQ();
+    }
+
+    async function sha256Hex(text) {
+      if (!window.crypto || !crypto.subtle) return '';
+      const buf = new TextEncoder().encode(String(text || ''));
+      const digest = await crypto.subtle.digest('SHA-256', buf);
+      return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function verifyExamPass(store, inputPass) {
+      const entered = String(inputPass || '').trim();
+      if (store.examPassHash) {
+        const hashed = await sha256Hex(entered);
+        return hashed === store.examPassHash;
+      }
+      if (store.examPass) {
+        return entered === String(store.examPass).trim();
+      }
+      return true;
     }
 
     function populateSubjectsDropdown(store) {
@@ -206,6 +333,8 @@
       const raw = loadStore();
       if (data && !Array.isArray(data) && typeof data === 'object') {
         if (typeof data.examPass === 'string') raw.examPass = data.examPass;
+        if (typeof data.examPassHash === 'string') raw.examPassHash = data.examPassHash;
+        if (typeof data.lang === 'string' && I18N[data.lang]) raw.lang = data.lang;
         if (data.timer) raw.timer = data.timer;
         if (Array.isArray(data.subjects)) raw.subjects = data.subjects;
         if (data.currentSubject) raw.currentSubject = data.currentSubject;
@@ -215,6 +344,9 @@
       }
       localStorage.setItem(KEY, JSON.stringify(raw));
       populateSubjectsDropdown(raw);
+      if (raw.lang && !localStorage.getItem(LANG_KEY)) {
+        applyLanguage(raw.lang);
+      }
       return data;
     }
 
@@ -243,6 +375,11 @@
       return firstKey ? map[firstKey] : [];
     }
 
+    function loadDraft() {
+      try { return JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); }
+      catch (_) { return null; }
+    }
+
     function saveDraft() {
       if (!currentAttemptKey) return;
       localStorage.setItem(DRAFT_KEY, JSON.stringify({
@@ -252,8 +389,74 @@
         answers,
         idx,
         remainingSec,
-        warnings
+        warnings,
+        updatedAt: new Date().toISOString()
       }));
+    }
+
+    function checkDraftBanner() {
+      const draft = loadDraft();
+      const attempts = loadAttempts();
+      const banner = document.getElementById('resumeBanner');
+      const text = document.getElementById('resumeText');
+      if (!draft || !draft.attemptKey || !draft.student?.name) {
+        banner.classList.add('hidden');
+        return;
+      }
+      const att = attempts[draft.attemptKey];
+      if (att && att.status === 'submitted') {
+        localStorage.removeItem(DRAFT_KEY);
+        banner.classList.add('hidden');
+        return;
+      }
+      const mins = Math.max(0, Math.ceil((draft.remainingSec || 0) / 60));
+      text.innerText = `${draft.student.name} (${draft.student.grade || ''}${draft.student.section || ''}) — ${draft.subject || ''} | ~${mins} min`;
+      banner.classList.remove('hidden');
+    }
+
+    function startTimerLoop() {
+      clearInterval(timerId);
+      timerId = setInterval(() => {
+        remainingSec = Math.max(0, remainingSec - 1);
+        updateTimer();
+        saveDraft();
+        if (remainingSec <= 0) submitExam('timeout');
+      }, 1000);
+    }
+
+    async function resumeDraftExam() {
+      const draft = loadDraft();
+      if (!draft) return;
+      const attempts = loadAttempts();
+      const att = attempts[draft.attemptKey];
+      if (att && att.status === 'submitted') {
+        alert("Qormaatni kun duraan xumurameera.");
+        checkDraftBanner();
+        return;
+      }
+      student = draft.student;
+      selectedSubject = draft.subject || '';
+      currentAttemptKey = draft.attemptKey;
+      answers = draft.answers || {};
+      idx = draft.idx || 0;
+      remainingSec = Number.isFinite(draft.remainingSec) ? draft.remainingSec : 1800;
+      warnings = draft.warnings || 0;
+      questions = await getExamQuestions(selectedSubject);
+      if (!questions.length) {
+        alert("Gaaffileen draft sanaaf argamuu hin dandeenye.");
+        return;
+      }
+      idx = Math.min(Math.max(0, idx), questions.length - 1);
+      isSubmitting = false;
+      examActive = true;
+      document.getElementById('startCard').classList.add('hidden');
+      document.getElementById('resultCard').classList.add('hidden');
+      document.getElementById('examCard').classList.remove('hidden');
+      await enterFullscreenLock();
+      updateWarningBadge();
+      renderQ();
+      updateTimer();
+      startTimerLoop();
     }
 
     async function enterFullscreenLock() {
@@ -263,9 +466,7 @@
           await el.requestFullscreen({ navigationUI: 'hide' });
         }
       } catch (_) {}
-      try {
-        history.pushState({ examLock: true }, '', location.href);
-      } catch (_) {}
+      try { history.pushState({ examLock: true }, '', location.href); } catch (_) {}
     }
 
     async function startExam() {
@@ -301,10 +502,12 @@
       }
 
       const store = loadStore();
-      if (store.examPass && pass !== store.examPass) {
+      const passOk = await verifyExamPass(store, pass);
+      if (!passOk) {
         alert("Password qormaataa dogoggora!");
         return;
       }
+
       if (!questions.length) {
         lockEl.innerText = "Gaaffileen hin argamne! question.json (JSON sirrii) fi GitHub Pages deploy mirkaneessi.";
         alert(lockEl.innerText);
@@ -314,14 +517,23 @@
       currentAttemptKey = buildAttemptKey(name, grade, section, selectedSubject);
       const attempts = loadAttempts();
       const existing = attempts[currentAttemptKey];
-      if (existing && existing.status === 'locked') {
-        lockEl.innerText = "Qormaata kana duraan jalqabdee/xumurtee jirta. Deebi'ee seenuun hin danda'amu.";
+      if (existing && existing.status === 'submitted') {
+        lockEl.innerText = "Qormaata kana duraan xumurtee jirta. Deebi'ee seenuun hin danda'amu.";
         alert(lockEl.innerText);
         return;
       }
 
+      const draft = loadDraft();
+      if (draft && draft.attemptKey === currentAttemptKey && !existing?.status) {
+        const cont = confirm("Yaalii kee kan duraa argameera. Bakka dhaabde irraa itti fufuu barbaaddaa?");
+        if (cont) {
+          await resumeDraftExam();
+          return;
+        }
+      }
+
       attempts[currentAttemptKey] = {
-        status: 'locked',
+        status: 'in_progress',
         startedAt: existing?.startedAt || new Date().toISOString()
       };
       saveAttempts(attempts);
@@ -338,22 +550,16 @@
       document.getElementById('startCard').classList.add('hidden');
       document.getElementById('resultCard').classList.add('hidden');
       document.getElementById('examCard').classList.remove('hidden');
-
       await enterFullscreenLock();
       updateWarningBadge();
       renderQ();
       updateTimer();
-      clearInterval(timerId);
-      timerId = setInterval(() => {
-        remainingSec--;
-        updateTimer();
-        saveDraft();
-        if (remainingSec <= 0) submitExam('timeout');
-      }, 1000);
+      startTimerLoop();
     }
 
     function updateWarningBadge() {
-      document.getElementById('warnBadge').innerText = `Akeekkachiisa: ${warnings} / ${MAX_WARNINGS}`;
+      const t = I18N[getCurrentLang()] || I18N.om;
+      document.getElementById('warnBadge').innerText = `${t.warnPrefix}: ${warnings} / ${MAX_WARNINGS}`;
     }
 
     function updateTimer() {
@@ -363,9 +569,10 @@
     }
 
     function renderQ() {
+      const t = I18N[getCurrentLang()] || I18N.om;
       const q = questions[idx];
       if (!q) return;
-      document.getElementById('progressBadge').innerText = `Gaaffii ${idx + 1} / ${questions.length}`;
+      document.getElementById('progressBadge').innerText = `${t.qPrefix} ${idx + 1} / ${questions.length}`;
       document.getElementById('qText').innerText = `${idx + 1}. ${q.q}`;
       const box = document.getElementById('optsBox');
       const letters = ['A', 'B', 'C', 'D'];
@@ -381,7 +588,7 @@
       saveDraft();
       clearTimeout(autoNextTimer);
       if (idx < questions.length - 1) {
-        autoNextTimer = setTimeout(() => { idx++; saveDraft(); renderQ(); }, 250);
+        autoNextTimer = setTimeout(() => { idx++; saveDraft(); renderQ(); }, AUTO_NEXT_MS);
       }
     }
 
@@ -401,8 +608,9 @@
       warnings++;
       updateWarningBadge();
       saveDraft();
-      if (warnings >= MAX_WARNINGS) submitExam('violation:' + reason);
-      else {
+      if (warnings >= MAX_WARNINGS) {
+        submitExam('violation:' + reason);
+      } else {
         alert(`Akeekkachiisa (${warnings}/${MAX_WARNINGS}): Xumuri (Submit) malee ba'uun hin danda'amu!`);
         enterFullscreenLock();
       }
@@ -415,22 +623,27 @@
     });
 
     document.addEventListener('fullscreenchange', () => {
-      if (examActive && !isSubmitting && !document.fullscreenElement) registerViolation('exit_fullscreen');
+      if (examActive && !isSubmitting && !document.fullscreenElement) {
+        registerViolation('exit_fullscreen');
+      }
     });
 
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden && examActive && !isSubmitting) registerViolation('tab_switch');
+      if (document.hidden && examActive && !isSubmitting) {
+        registerViolation('tab_switch');
+      }
     });
 
     window.addEventListener('beforeunload', (e) => {
       if (!examActive || isSubmitting) return;
+      saveDraft();
       e.preventDefault();
       e.returnValue = '';
       return '';
     });
 
     window.addEventListener('pagehide', () => {
-      if (examActive && !isSubmitting) submitExam('pagehide_auto_submit');
+      if (examActive && !isSubmitting) saveDraft();
     });
 
     ['copy', 'cut', 'paste', 'contextmenu', 'dragstart'].forEach(ev => {
@@ -441,6 +654,9 @@
 
     document.addEventListener('keydown', (e) => {
       if (!examActive || isSubmitting) return;
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+
       const key = e.key.toLowerCase();
       if ((e.ctrlKey || e.metaKey) && ['c', 'x', 'v', 'u', 's', 'p', 'a'].includes(key)) {
         e.preventDefault();
@@ -455,8 +671,11 @@
         const input = document.querySelector(`input[name="opt"][value="${k}"]`);
         if (input) input.checked = true;
         selectAns(k);
-      } else if (e.key === 'ArrowRight') nextQ();
-      else if (e.key === 'ArrowLeft') prevQ();
+      } else if (e.key === 'ArrowRight') {
+        nextQ();
+      } else if (e.key === 'ArrowLeft') {
+        prevQ();
+      }
     });
 
     function submitExam(reason = 'manual') {
@@ -473,22 +692,19 @@
 
       const raw = loadStore();
       raw.results.push({
-        name: student.name,
-        grade: student.grade,
-        section: student.section,
+        name: student.name, grade: student.grade, section: student.section,
         subject: selectedSubject || raw.currentSubject || '',
-        score,
-        total: questions.length,
-        reason,
-        warnings,
+        score, total: questions.length, reason, warnings,
         date: new Date().toLocaleString()
       });
+      raw.questions = [];
+      raw.questionsBySubject = {};
       localStorage.setItem(KEY, JSON.stringify(raw));
 
       const attempts = loadAttempts();
       if (currentAttemptKey) {
         attempts[currentAttemptKey] = {
-          status: 'locked',
+          status: 'submitted',
           submittedAt: new Date().toISOString(),
           score,
           total: questions.length
@@ -506,31 +722,50 @@
 
       document.getElementById('examCard').classList.add('hidden');
       document.getElementById('resultCard').classList.remove('hidden');
-      document.getElementById('resSummary').innerText = `${student.name} (${student.grade}${student.section}) — Qabxii: ${score} / ${questions.length}`;
+      document.getElementById('resSummary').innerText =
+        `${student.name} (${student.grade}${student.section}) — Qabxii: ${score} / ${questions.length}`;
     }
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === LANG_KEY && e.newValue) {
+        applyLanguage(e.newValue);
+      } else if (e.key === KEY && e.newValue) {
+        try {
+          const d = JSON.parse(e.newValue);
+          if (d && d.lang) applyLanguage(d.lang);
+        } catch (_) {}
+      }
+    });
 
     if (syncChannel) {
       syncChannel.onmessage = async (ev) => {
-        if (ev.data && (ev.data.type === 'GITHUB_PUBLISHED' || ev.data.type === 'EXAM_BANK_UPDATED')) {
+        if (!ev.data) return;
+        if (ev.data.type === 'LANG_CHANGED' && ev.data.lang) {
+          applyLanguage(ev.data.lang);
+        } else if (ev.data.type === 'GITHUB_PUBLISHED' || ev.data.type === 'EXAM_BANK_UPDATED') {
           await fetchLatestQuestionJson().catch(() => null);
         }
       };
     }
 
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.addEventListener('message', async (ev) => {
-        if (ev.data && ev.data.type === 'REFRESH_QUESTION_JSON') {
-          await fetchLatestQuestionJson().catch(() => null);
-        }
-      });
-      window.addEventListener('load', () => {
-        populateSubjectsDropdown(loadStore());
-        fetchLatestQuestionJson().catch(() => null);
+    window.addEventListener('load', () => {
+      const store = loadStore();
+      populateSubjectsDropdown(store);
+      applyLanguage(getCurrentLang());
+      checkDraftBanner();
+      fetchLatestQuestionJson().catch(() => null);
+
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.addEventListener('message', async (ev) => {
+          if (ev.data && ev.data.type === 'REFRESH_QUESTION_JSON') {
+            await fetchLatestQuestionJson().catch(() => null);
+          }
+        });
         navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
           .then(reg => reg.update().catch(() => {}))
           .catch(() => {});
-      });
-    }
+      }
+    });
   </script>
 </body>
 </html>
