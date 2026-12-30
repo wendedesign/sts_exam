@@ -8,31 +8,39 @@
   <style>
     * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
     body {
-      margin: 0; min-height: 100vh; padding: 18px; color: #0f172a;
-      background:
-        linear-gradient(135deg, rgba(15, 23, 42, 0.72), rgba(29, 78, 216, 0.58), rgba(14, 165, 233, 0.52)),
-        url('image.jpg') center/cover no-repeat fixed;
+      margin: 0;
+      min-height: 100vh;
+      padding: 18px;
+      color: #0f172a;
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.72), rgba(29, 78, 216, 0.58), rgba(14, 165, 233, 0.52)), url('image.jpg') center/cover no-repeat fixed;
     }
     .wrap { max-width: 780px; margin: auto; }
     .card {
       position: relative;
       background: rgba(255, 255, 255, 0.96);
-      border-radius: 18px; padding: 22px; margin-bottom: 16px;
+      border-radius: 18px;
+      padding: 22px;
+      margin-bottom: 16px;
       box-shadow: 0 18px 40px rgba(2, 6, 23, 0.25);
       overflow: hidden;
     }
-    /* Watermark saanduqa keessaa balleessuuf */
-    .card::before,
-    .card::after,
-    .watermark,
-    #watermark {
-      display: none !important;
-      content: none !important;
-      background-image: none !important;
-    }
+    .card::before, .card::after, .watermark, #watermark { display: none !important; content: none !important; background-image: none !important; }
     h2, h3 { margin: 0 0 12px; color: #1e3a8a; }
-    input, button { width: 100%; padding: 11px 12px; margin: 7px 0; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 15px; }
-    button { background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff; border: none; font-weight: 700; cursor: pointer; }
+    input, button {
+      width: 100%;
+      padding: 11px 12px;
+      margin: 7px 0;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      font-size: 15px;
+    }
+    button {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #fff;
+      border: none;
+      font-weight: 700;
+      cursor: pointer;
+    }
     button:hover { filter: brightness(1.06); }
     .btn-green { background: linear-gradient(135deg, #16a34a, #15803d); }
     .btn-gray { background: #475569; }
@@ -86,6 +94,9 @@
   <script>
     const KEY = 'offline_exam_bank_v1';
     const DRAFT_KEY = 'offline_exam_draft_v1';
+    const CHANNEL_NAME = 'sts_exam_sync_v1';
+    const syncChannel = ('BroadcastChannel' in window) ? new BroadcastChannel(CHANNEL_NAME) : null;
+
     let questions = [];
     let answers = {};
     let idx = 0;
@@ -99,28 +110,58 @@
         examPass: d.examPass || '',
         timer: d.timer || 30,
         questions: Array.isArray(d.questions) ? d.questions : [],
+        questionsBySubject: d.questionsBySubject || {},
+        currentSubject: d.currentSubject || '',
         results: Array.isArray(d.results) ? d.results : []
       };
     }
 
-    async function getExamQuestions() {
-      const stored = loadStore();
-      if (stored.questions.length > 0) return stored.questions;
-      try {
-        const res = await fetch('./question.json', { cache: 'no-store' });
-        if (res.ok) {
-          const data = await res.json();
-          if (Array.isArray(data) && data.length > 0) {
-            const raw = JSON.parse(localStorage.getItem(KEY) || '{}');
-            raw.questions = data;
-            localStorage.setItem(KEY, JSON.stringify(raw));
-            return data;
-          }
-        }
-      } catch (e) {
-        console.warn('question.json offline/fetch fallback:', e);
+    function extractQuestions(data) {
+      if (Array.isArray(data)) return data;
+      if (data && typeof data === 'object') {
+        if (Array.isArray(data.questions) && data.questions.length) return data.questions;
+        const map = data.questionsBySubject || {};
+        const sub = data.currentSubject && Array.isArray(map[data.currentSubject]) ? data.currentSubject : Object.keys(map)[0];
+        if (sub && Array.isArray(map[sub])) return map[sub];
       }
       return [];
+    }
+
+    async function fetchLatestQuestionJson() {
+      const url = `./question.json?v=${Date.now()}`;
+      const res = await fetch(url, { cache: 'no-store' });
+      if (!res.ok) return null;
+      const data = await res.json();
+      const qs = extractQuestions(data);
+      const raw = JSON.parse(localStorage.getItem(KEY) || '{}');
+
+      if (data && !Array.isArray(data) && typeof data === 'object') {
+        raw.examPass = data.examPass ?? raw.examPass ?? '';
+        raw.timer = data.timer ?? raw.timer ?? 30;
+        raw.subjects = data.subjects ?? raw.subjects ?? [];
+        raw.currentSubject = data.currentSubject ?? raw.currentSubject ?? '';
+        raw.questionsBySubject = data.questionsBySubject ?? raw.questionsBySubject ?? {};
+        raw.permissions = data.permissions ?? raw.permissions ?? [];
+        raw.allowReview = Boolean(data.allowReview);
+      }
+      if (qs.length) raw.questions = qs;
+      raw.updatedAt = Date.now();
+      localStorage.setItem(KEY, JSON.stringify(raw));
+      return qs;
+    }
+
+    async function getExamQuestions() {
+      try {
+        const fresh = await fetchLatestQuestionJson();
+        if (fresh && fresh.length > 0) return fresh;
+      } catch (e) {
+        console.warn('question.json fetch fallback:', e);
+      }
+      const stored = loadStore();
+      if (stored.questions.length > 0) return stored.questions;
+      const map = stored.questionsBySubject || {};
+      const firstKey = Object.keys(map)[0];
+      return firstKey && Array.isArray(map[firstKey]) ? map[firstKey] : [];
     }
 
     function saveDraft() {
@@ -132,30 +173,36 @@
       const grade = document.getElementById('stuGrade').value.trim();
       const section = document.getElementById('stuSection').value.trim();
       const pass = document.getElementById('stuPass').value.trim();
+
       if (!name || !grade || !section) {
         alert("Maaloo maqaa, kutaa fi daree guuti.");
         return;
       }
+
+      document.getElementById('statusMsg').innerText = "Gaaffilee haaraa fe'aa jira...";
+      questions = await getExamQuestions();
+      document.getElementById('statusMsg').innerText = "";
+
       const store = loadStore();
       if (store.examPass && pass !== store.examPass) {
         alert("Password qormaataa dogoggora!");
         return;
       }
-      document.getElementById('statusMsg').innerText = "Gaaffilee fe'aa jira...";
-      questions = await getExamQuestions();
-      document.getElementById('statusMsg').innerText = "";
       if (!questions.length) {
         alert("Gaaffileen hin argamne! Admin irratti fe'i yookaan question.json mirkaneessi.");
         return;
       }
+
       student = { name, grade, section };
       answers = {};
       idx = 0;
       remainingSec = (parseInt(store.timer, 10) || 30) * 60;
       saveDraft();
+
       document.getElementById('startCard').classList.add('hidden');
       document.getElementById('resultCard').classList.add('hidden');
       document.getElementById('examCard').classList.remove('hidden');
+
       renderQ();
       updateTimer();
       clearInterval(timerId);
@@ -199,11 +246,17 @@
       const raw = JSON.parse(localStorage.getItem(KEY) || '{}');
       raw.results = Array.isArray(raw.results) ? raw.results : [];
       raw.results.push({
-        name: student.name, grade: student.grade, section: student.section,
-        score, total: questions.length, date: new Date().toLocaleString()
+        name: student.name,
+        grade: student.grade,
+        section: student.section,
+        subject: raw.currentSubject || '',
+        score,
+        total: questions.length,
+        date: new Date().toLocaleString()
       });
       localStorage.setItem(KEY, JSON.stringify(raw));
       sessionStorage.removeItem(DRAFT_KEY);
+
       document.getElementById('examCard').classList.add('hidden');
       document.getElementById('resultCard').classList.remove('hidden');
       document.getElementById('resSummary').innerText = `${student.name} (${student.grade}${student.section}) — Qabxii: ${score} / ${questions.length}`;
@@ -214,18 +267,25 @@
       location.reload();
     }
 
-    window.addEventListener('storage', (e) => {
-      if (e.key === KEY && !document.getElementById('examCard').classList.contains('hidden')) {
-        const updated = loadStore().questions;
-        if (updated.length) {
-          questions = updated;
-          idx = Math.min(idx, questions.length - 1);
-          renderQ();
+    if (syncChannel) {
+      syncChannel.onmessage = async (ev) => {
+        if (ev.data && (ev.data.type === 'GITHUB_PUBLISHED' || ev.data.type === 'EXAM_BANK_UPDATED')) {
+          const fresh = await fetchLatestQuestionJson().catch(() => null);
+          if (fresh && fresh.length && !document.getElementById('examCard').classList.contains('hidden')) {
+            questions = fresh;
+            idx = Math.min(idx, questions.length - 1);
+            renderQ();
+          }
         }
-      }
-    });
+      };
+    }
 
     if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.addEventListener('message', async (ev) => {
+        if (ev.data && ev.data.type === 'REFRESH_QUESTION_JSON') {
+          await fetchLatestQuestionJson().catch(() => null);
+        }
+      });
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js')
           .then((reg) => reg.update().catch(() => {}))
