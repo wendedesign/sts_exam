@@ -2,7 +2,7 @@
 <html lang="om">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Qormaata Barattootaa (Exam)</title>
   <link rel="manifest" href="manifest.json">
   <meta name="mobile-web-app-capable" content="yes">
@@ -14,8 +14,7 @@
       min-height: 100vh;
       padding: 16px;
       color: #0f172a;
-      background: linear-gradient(135deg, rgba(15, 23, 42, 0.72), rgba(29, 78, 216, 0.58), rgba(14, 165, 233, 0.52)),
-                  url('image.jpg') center/cover no-repeat fixed;
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.72), rgba(29, 78, 216, 0.58), rgba(14, 165, 233, 0.52)), url('image.jpg') center/cover no-repeat fixed;
     }
     .no-copy, .no-copy * {
       -webkit-user-select: none !important;
@@ -35,7 +34,7 @@
       overflow: hidden;
     }
     h2, h3 { margin: 0 0 12px; color: #1e3a8a; }
-    input, button {
+    input, select, button {
       width: 100%;
       padding: 12px 14px;
       margin: 7px 0;
@@ -57,18 +56,7 @@
     .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .badge { background: #eff6ff; color: #1e3a8a; padding: 6px 12px; border-radius: 999px; font-weight: 700; font-size: 14px; }
     .warn-badge { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
-    .opt {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 12px 14px;
-      margin: 8px 0;
-      border: 1.5px solid #cbd5e1;
-      border-radius: 12px;
-      cursor: pointer;
-      background: #fff;
-      font-size: 15px;
-    }
+    .opt { display: flex; align-items: center; gap: 10px; padding: 12px 14px; margin: 8px 0; border: 1.5px solid #cbd5e1; border-radius: 12px; cursor: pointer; background: #fff; font-size: 15px; }
     .opt input { width: auto; margin: 0; }
     .nav { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
     .nav > button { flex: 1; min-width: 110px; }
@@ -80,12 +68,13 @@
   <div class="wrap">
     <div id="startCard" class="card">
       <h2>Galmee Barataa</h2>
-      <p class="muted">Maqaa, kutaa, daree fi password qormaataa (yoo jiraate) galchuun eegali. Yeroo jalqabde fullscreen ta'a; Xumuri (Submit) malee ba'uun hin danda'amu.</p>
+      <p class="muted">Maqaa, kutaa, daree, gosa barnootaa fi password qormaataa (yoo jiraate) galchuun eegali. Yeroo jalqabde fullscreen ta'a; Xumuri (Submit) malee ba'uun hin danda'amu.</p>
       <input type="text" id="stuName" placeholder="Maqaa Guutuu" autocomplete="name">
       <div style="display:flex; gap:10px; flex-wrap:wrap;">
         <input type="text" id="stuGrade" placeholder="Kutaa (Fkn: 10)" style="flex:1; min-width:140px;">
         <input type="text" id="stuSection" placeholder="Daree (Fkn: A)" style="flex:1; min-width:140px;">
       </div>
+      <select id="stuSubject"></select>
       <input type="password" id="stuPass" placeholder="Password Qormaataa (yoo bulchaan kaa'e)">
       <button id="startBtn" onclick="startExam()">Qormaata Eegali</button>
       <p id="statusMsg" class="muted"></p>
@@ -130,6 +119,7 @@
     let autoNextTimer = null;
     let remainingSec = 1800;
     let student = {};
+    let selectedSubject = '';
     let currentAttemptKey = '';
     let warnings = 0;
     let isSubmitting = false;
@@ -142,8 +132,7 @@
     }
 
     function loadAttempts() {
-      try { return JSON.parse(localStorage.getItem(ATTEMPTS_KEY) || '{}'); }
-      catch (_) { return {}; }
+      try { return JSON.parse(localStorage.getItem(ATTEMPTS_KEY) || '{}'); } catch (_) { return {}; }
     }
 
     function saveAttempts(obj) {
@@ -156,21 +145,51 @@
         return {
           examPass: d.examPass || '',
           timer: d.timer || 30,
+          subjects: Array.isArray(d.subjects) ? d.subjects : [],
           questions: Array.isArray(d.questions) ? d.questions : [],
           questionsBySubject: d.questionsBySubject || {},
           currentSubject: d.currentSubject || '',
+          permissions: Array.isArray(d.permissions) ? d.permissions : [],
           results: Array.isArray(d.results) ? d.results : []
         };
       } catch (_) {
-        return { examPass: '', timer: 30, questions: [], questionsBySubject: {}, currentSubject: '', results: [] };
+        return { examPass: '', timer: 30, subjects: [], questions: [], questionsBySubject: {}, currentSubject: '', permissions: [], results: [] };
       }
     }
 
-    function extractQuestions(data) {
+    function populateSubjectsDropdown(store) {
+      const sel = document.getElementById('stuSubject');
+      if (!sel) return;
+      const subs = store.subjects && store.subjects.length
+        ? store.subjects
+        : Object.keys(store.questionsBySubject || {});
+      const list = subs.length ? subs : ['General'];
+      const prev = sel.value || store.currentSubject || list[0];
+      sel.innerHTML = list.map(s => `<option value="${s}" ${s === prev ? 'selected' : ''}>${s}</option>`).join('');
+    }
+
+    function isSubjectAllowed(store, name, grade, section, subject) {
+      const perms = Array.isArray(store.permissions) ? store.permissions : [];
+      if (!perms.length) return true;
+      const n = String(name || '').trim().toLowerCase();
+      const g = String(grade || '').trim().toLowerCase();
+      const sec = String(section || '').trim().toLowerCase();
+      const matching = perms.filter(p => {
+        const pn = String(p.name || '*').trim().toLowerCase();
+        const pg = String(p.grade || '*').trim().toLowerCase();
+        const ps = String(p.section || '*').trim().toLowerCase();
+        return (pn === '*' || pn === n) && (pg === '*' || pg === g) && (ps === '*' || ps === sec);
+      });
+      if (!matching.length) return true;
+      return matching.some(p => Array.isArray(p.allowedSubjects) && p.allowedSubjects.includes(subject));
+    }
+
+    function extractQuestionsForSubject(data, subject) {
       if (Array.isArray(data)) return data;
       if (data && typeof data === 'object') {
-        if (Array.isArray(data.questions) && data.questions.length) return data.questions;
         const map = data.questionsBySubject || {};
+        if (subject && Array.isArray(map[subject]) && map[subject].length) return map[subject];
+        if (Array.isArray(data.questions) && data.questions.length && (!subject || subject === data.currentSubject)) return data.questions;
         const sub = (data.currentSubject && Array.isArray(map[data.currentSubject]) && map[data.currentSubject].length)
           ? data.currentSubject
           : Object.keys(map).find(k => Array.isArray(map[k]) && map[k].length);
@@ -184,42 +203,40 @@
       const res = await fetch(url, { cache: 'no-store' });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
-      const qs = extractQuestions(data);
-
       const raw = loadStore();
       if (data && !Array.isArray(data) && typeof data === 'object') {
         if (typeof data.examPass === 'string') raw.examPass = data.examPass;
         if (data.timer) raw.timer = data.timer;
+        if (Array.isArray(data.subjects)) raw.subjects = data.subjects;
         if (data.currentSubject) raw.currentSubject = data.currentSubject;
-        if (data.questionsBySubject && typeof data.questionsBySubject === 'object') {
-          raw.questionsBySubject = data.questionsBySubject;
-        }
+        if (Array.isArray(data.permissions)) raw.permissions = data.permissions;
+        if (data.questionsBySubject && typeof data.questionsBySubject === 'object') raw.questionsBySubject = data.questionsBySubject;
+        if (Array.isArray(data.questions) && data.questions.length) raw.questions = data.questions;
       }
-      if (qs.length) raw.questions = qs;
       localStorage.setItem(KEY, JSON.stringify(raw));
-      return { qs, data };
+      populateSubjectsDropdown(raw);
+      return data;
     }
 
-    async function getExamQuestions() {
-      // 1. Dursa network irraa question.json haaraa fiduuf yaali
+    async function getExamQuestions(subject) {
       try {
-        const { qs } = await fetchLatestQuestionJson();
+        const data = await fetchLatestQuestionJson();
+        const qs = extractQuestionsForSubject(data, subject);
         if (qs && qs.length > 0) return qs;
       } catch (e) {
         console.warn('question.json fetch failed:', e);
       }
-
-      // 2. Yoo loader alaa jiraate itti fayyadami
       if (typeof window.loadExamQuestions === 'function') {
         try {
           const loaded = await window.loadExamQuestions();
-          const qs = extractQuestions(loaded);
+          const qs = extractQuestionsForSubject(loaded, subject);
           if (qs && qs.length > 0) return qs;
         } catch (_) {}
       }
-
-      // 3. Offline fallback: localStorage
       const stored = loadStore();
+      if (subject && Array.isArray(stored.questionsBySubject[subject]) && stored.questionsBySubject[subject].length) {
+        return stored.questionsBySubject[subject];
+      }
       if (stored.questions.length > 0) return stored.questions;
       const map = stored.questionsBySubject || {};
       const firstKey = Object.keys(map).find(k => Array.isArray(map[k]) && map[k].length);
@@ -229,7 +246,13 @@
     function saveDraft() {
       if (!currentAttemptKey) return;
       localStorage.setItem(DRAFT_KEY, JSON.stringify({
-        attemptKey: currentAttemptKey, student, answers, idx, remainingSec, warnings
+        attemptKey: currentAttemptKey,
+        student,
+        subject: selectedSubject,
+        answers,
+        idx,
+        remainingSec,
+        warnings
       }));
     }
 
@@ -240,7 +263,9 @@
           await el.requestFullscreen({ navigationUI: 'hide' });
         }
       } catch (_) {}
-      try { history.pushState({ examLock: true }, '', location.href); } catch (_) {}
+      try {
+        history.pushState({ examLock: true }, '', location.href);
+      } catch (_) {}
     }
 
     async function startExam() {
@@ -251,8 +276,8 @@
       const statusEl = document.getElementById('statusMsg');
       const lockEl = document.getElementById('lockMsg');
       const btn = document.getElementById('startBtn');
-
       lockEl.innerText = '';
+
       if (!name || !grade || !section) {
         alert("Maaloo maqaa, kutaa fi daree guuti.");
         return;
@@ -261,7 +286,15 @@
       btn.disabled = true;
       statusEl.innerText = "Gaaffilee haaraa fe'aa jira...";
       try {
-        questions = await getExamQuestions();
+        await fetchLatestQuestionJson().catch(() => null);
+        const storeNow = loadStore();
+        selectedSubject = document.getElementById('stuSubject').value || storeNow.currentSubject || '';
+        if (!isSubjectAllowed(storeNow, name, grade, section, selectedSubject)) {
+          lockEl.innerText = `Gosti barnootaa "${selectedSubject}" maqaa/kutaa/daree keetiif hin eeyyamamne.`;
+          alert(lockEl.innerText);
+          return;
+        }
+        questions = await getExamQuestions(selectedSubject);
       } finally {
         btn.disabled = false;
         statusEl.innerText = "";
@@ -278,7 +311,7 @@
         return;
       }
 
-      currentAttemptKey = buildAttemptKey(name, grade, section, store.currentSubject || '');
+      currentAttemptKey = buildAttemptKey(name, grade, section, selectedSubject);
       const attempts = loadAttempts();
       const existing = attempts[currentAttemptKey];
       if (existing && existing.status === 'locked') {
@@ -310,7 +343,6 @@
       updateWarningBadge();
       renderQ();
       updateTimer();
-
       clearInterval(timerId);
       timerId = setInterval(() => {
         remainingSec--;
@@ -390,6 +422,43 @@
       if (document.hidden && examActive && !isSubmitting) registerViolation('tab_switch');
     });
 
+    window.addEventListener('beforeunload', (e) => {
+      if (!examActive || isSubmitting) return;
+      e.preventDefault();
+      e.returnValue = '';
+      return '';
+    });
+
+    window.addEventListener('pagehide', () => {
+      if (examActive && !isSubmitting) submitExam('pagehide_auto_submit');
+    });
+
+    ['copy', 'cut', 'paste', 'contextmenu', 'dragstart'].forEach(ev => {
+      document.addEventListener(ev, (e) => {
+        if (examActive && !isSubmitting) e.preventDefault();
+      });
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (!examActive || isSubmitting) return;
+      const key = e.key.toLowerCase();
+      if ((e.ctrlKey || e.metaKey) && ['c', 'x', 'v', 'u', 's', 'p', 'a'].includes(key)) {
+        e.preventDefault();
+        return;
+      }
+      if (key === 'f12' || ((e.ctrlKey || e.metaKey) && e.shiftKey && ['i', 'j', 'c'].includes(key))) {
+        e.preventDefault();
+        return;
+      }
+      const k = e.key.toUpperCase();
+      if (['A', 'B', 'C', 'D'].includes(k)) {
+        const input = document.querySelector(`input[name="opt"][value="${k}"]`);
+        if (input) input.checked = true;
+        selectAns(k);
+      } else if (e.key === 'ArrowRight') nextQ();
+      else if (e.key === 'ArrowLeft') prevQ();
+    });
+
     function submitExam(reason = 'manual') {
       if (isSubmitting) return;
       isSubmitting = true;
@@ -404,16 +473,25 @@
 
       const raw = loadStore();
       raw.results.push({
-        name: student.name, grade: student.grade, section: student.section,
-        subject: raw.currentSubject || '', score, total: questions.length,
-        reason, warnings, date: new Date().toLocaleString()
+        name: student.name,
+        grade: student.grade,
+        section: student.section,
+        subject: selectedSubject || raw.currentSubject || '',
+        score,
+        total: questions.length,
+        reason,
+        warnings,
+        date: new Date().toLocaleString()
       });
       localStorage.setItem(KEY, JSON.stringify(raw));
 
       const attempts = loadAttempts();
       if (currentAttemptKey) {
         attempts[currentAttemptKey] = {
-          status: 'locked', submittedAt: new Date().toISOString(), score, total: questions.length
+          status: 'locked',
+          submittedAt: new Date().toISOString(),
+          score,
+          total: questions.length
         };
         saveAttempts(attempts);
       }
@@ -422,18 +500,32 @@
       if (syncChannel) {
         try { syncChannel.postMessage({ type: 'exam_submitted', student, score, total: questions.length }); } catch (_) {}
       }
-
       if (document.fullscreenElement && document.exitFullscreen) {
         document.exitFullscreen().catch(() => {});
       }
+
       document.getElementById('examCard').classList.add('hidden');
       document.getElementById('resultCard').classList.remove('hidden');
-      document.getElementById('resSummary').innerText =
-        `${student.name} (${student.grade}${student.section}) — Qabxii: ${score} / ${questions.length}`;
+      document.getElementById('resSummary').innerText = `${student.name} (${student.grade}${student.section}) — Qabxii: ${score} / ${questions.length}`;
+    }
+
+    if (syncChannel) {
+      syncChannel.onmessage = async (ev) => {
+        if (ev.data && (ev.data.type === 'GITHUB_PUBLISHED' || ev.data.type === 'EXAM_BANK_UPDATED')) {
+          await fetchLatestQuestionJson().catch(() => null);
+        }
+      };
     }
 
     if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.addEventListener('message', async (ev) => {
+        if (ev.data && ev.data.type === 'REFRESH_QUESTION_JSON') {
+          await fetchLatestQuestionJson().catch(() => null);
+        }
+      });
       window.addEventListener('load', () => {
+        populateSubjectsDropdown(loadStore());
+        fetchLatestQuestionJson().catch(() => null);
         navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
           .then(reg => reg.update().catch(() => {}))
           .catch(() => {});
