@@ -73,7 +73,7 @@
     .nav { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
     .nav > button { flex: 1; min-width: 110px; }
     .muted { color: #475569; font-size: 14px; }
-    .lock-msg { color: #b91c1c; font-weight: 700; margin-top: 8px; }
+    .err-msg { color: #b91c1c; font-weight: 700; margin-top: 8px; font-size: 14px; }
   </style>
 </head>
 <body>
@@ -87,9 +87,9 @@
         <input type="text" id="stuSection" placeholder="Daree (Fkn: A)" style="flex:1; min-width:140px;">
       </div>
       <input type="password" id="stuPass" placeholder="Password Qormaataa (yoo bulchaan kaa'e)">
-      <button onclick="startExam()">Qormaata Eegali</button>
+      <button id="startBtn" onclick="startExam()">Qormaata Eegali</button>
       <p id="statusMsg" class="muted"></p>
-      <p id="lockMsg" class="lock-msg"></p>
+      <p id="lockMsg" class="err-msg"></p>
     </div>
 
     <div id="examCard" class="card no-copy hidden">
@@ -114,6 +114,7 @@
     </div>
   </div>
 
+  <script src="./exam-question-loader.js"></script>
   <script>
     const KEY = 'offline_exam_bank_v1';
     const DRAFT_KEY = 'offline_exam_draft_v1';
@@ -141,11 +142,8 @@
     }
 
     function loadAttempts() {
-      try {
-        return JSON.parse(localStorage.getItem(ATTEMPTS_KEY) || '{}');
-      } catch (_) {
-        return {};
-      }
+      try { return JSON.parse(localStorage.getItem(ATTEMPTS_KEY) || '{}'); }
+      catch (_) { return {}; }
     }
 
     function saveAttempts(obj) {
@@ -182,30 +180,45 @@
     }
 
     async function fetchLatestQuestionJson() {
-      const url = `./question.json?v=${Date.now()}`;
+      const url = `./question.json?t=${Date.now()}`;
       const res = await fetch(url, { cache: 'no-store' });
-      if (!res.ok) return null;
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       const qs = extractQuestions(data);
+
       const raw = loadStore();
       if (data && !Array.isArray(data) && typeof data === 'object') {
-        raw.examPass = data.examPass ?? raw.examPass ?? '';
-        raw.timer = data.timer ?? raw.timer ?? 30;
-        raw.currentSubject = data.currentSubject ?? raw.currentSubject ?? '';
-        raw.questionsBySubject = data.questionsBySubject ?? raw.questionsBySubject ?? {};
+        if (typeof data.examPass === 'string') raw.examPass = data.examPass;
+        if (data.timer) raw.timer = data.timer;
+        if (data.currentSubject) raw.currentSubject = data.currentSubject;
+        if (data.questionsBySubject && typeof data.questionsBySubject === 'object') {
+          raw.questionsBySubject = data.questionsBySubject;
+        }
       }
       if (qs.length) raw.questions = qs;
       localStorage.setItem(KEY, JSON.stringify(raw));
-      return qs;
+      return { qs, data };
     }
 
     async function getExamQuestions() {
+      // 1. Dursa network irraa question.json haaraa fiduuf yaali
       try {
-        const fresh = await fetchLatestQuestionJson();
-        if (fresh && fresh.length > 0) return fresh;
+        const { qs } = await fetchLatestQuestionJson();
+        if (qs && qs.length > 0) return qs;
       } catch (e) {
-        console.warn('question.json fetch fallback:', e);
+        console.warn('question.json fetch failed:', e);
       }
+
+      // 2. Yoo loader alaa jiraate itti fayyadami
+      if (typeof window.loadExamQuestions === 'function') {
+        try {
+          const loaded = await window.loadExamQuestions();
+          const qs = extractQuestions(loaded);
+          if (qs && qs.length > 0) return qs;
+        } catch (_) {}
+      }
+
+      // 3. Offline fallback: localStorage
       const stored = loadStore();
       if (stored.questions.length > 0) return stored.questions;
       const map = stored.questionsBySubject || {};
@@ -227,9 +240,7 @@
           await el.requestFullscreen({ navigationUI: 'hide' });
         }
       } catch (_) {}
-      try {
-        history.pushState({ examLock: true }, '', location.href);
-      } catch (_) {}
+      try { history.pushState({ examLock: true }, '', location.href); } catch (_) {}
     }
 
     async function startExam() {
@@ -237,17 +248,24 @@
       const grade = document.getElementById('stuGrade').value.trim();
       const section = document.getElementById('stuSection').value.trim();
       const pass = document.getElementById('stuPass').value.trim();
+      const statusEl = document.getElementById('statusMsg');
       const lockEl = document.getElementById('lockMsg');
-      lockEl.innerText = '';
+      const btn = document.getElementById('startBtn');
 
+      lockEl.innerText = '';
       if (!name || !grade || !section) {
         alert("Maaloo maqaa, kutaa fi daree guuti.");
         return;
       }
 
-      document.getElementById('statusMsg').innerText = "Gaaffilee haaraa fe'aa jira...";
-      questions = await getExamQuestions();
-      document.getElementById('statusMsg').innerText = "";
+      btn.disabled = true;
+      statusEl.innerText = "Gaaffilee haaraa fe'aa jira...";
+      try {
+        questions = await getExamQuestions();
+      } finally {
+        btn.disabled = false;
+        statusEl.innerText = "";
+      }
 
       const store = loadStore();
       if (store.examPass && pass !== store.examPass) {
@@ -255,7 +273,8 @@
         return;
       }
       if (!questions.length) {
-        alert("Gaaffileen hin argamne! question.json mirkaneessi.");
+        lockEl.innerText = "Gaaffileen hin argamne! question.json (JSON sirrii) fi GitHub Pages deploy mirkaneessi.";
+        alert(lockEl.innerText);
         return;
       }
 
@@ -385,25 +404,16 @@
 
       const raw = loadStore();
       raw.results.push({
-        name: student.name,
-        grade: student.grade,
-        section: student.section,
-        subject: raw.currentSubject || '',
-        score,
-        total: questions.length,
-        reason,
-        warnings,
-        date: new Date().toLocaleString()
+        name: student.name, grade: student.grade, section: student.section,
+        subject: raw.currentSubject || '', score, total: questions.length,
+        reason, warnings, date: new Date().toLocaleString()
       });
       localStorage.setItem(KEY, JSON.stringify(raw));
 
       const attempts = loadAttempts();
       if (currentAttemptKey) {
         attempts[currentAttemptKey] = {
-          status: 'locked',
-          submittedAt: new Date().toISOString(),
-          score,
-          total: questions.length
+          status: 'locked', submittedAt: new Date().toISOString(), score, total: questions.length
         };
         saveAttempts(attempts);
       }
@@ -424,7 +434,9 @@
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').then(reg => reg.update().catch(() => {})).catch(() => {});
+        navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+          .then(reg => reg.update().catch(() => {}))
+          .catch(() => {});
       });
     }
   </script>
