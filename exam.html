@@ -14,8 +14,7 @@
       min-height: 100vh;
       padding: 16px;
       color: #0f172a;
-      background: linear-gradient(135deg, rgba(15, 23, 42, 0.72), rgba(29, 78, 216, 0.58), rgba(14, 165, 233, 0.52)),
-                  url('image.jpg') center/cover no-repeat fixed;
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.72), rgba(29, 78, 216, 0.58), rgba(14, 165, 233, 0.52)), url('image.jpg') center/cover no-repeat fixed;
     }
     .no-copy, .no-copy * {
       -webkit-user-select: none !important;
@@ -141,8 +140,11 @@
     }
 
     function loadAttempts() {
-      try { return JSON.parse(localStorage.getItem(ATTEMPTS_KEY) || '{}'); }
-      catch (_) { return {}; }
+      try {
+        return JSON.parse(localStorage.getItem(ATTEMPTS_KEY) || '{}');
+      } catch (_) {
+        return {};
+      }
     }
 
     function saveAttempts(obj) {
@@ -184,7 +186,6 @@
       if (!res.ok) return null;
       const data = await res.json();
       const qs = extractQuestions(data);
-
       const raw = loadStore();
       if (data && !Array.isArray(data) && typeof data === 'object') {
         raw.examPass = data.examPass ?? raw.examPass ?? '';
@@ -225,7 +226,9 @@
           await el.requestFullscreen({ navigationUI: 'hide' });
         }
       } catch (_) {}
-      try { history.pushState({ examLock: true }, '', location.href); } catch (_) {}
+      try {
+        history.pushState({ examLock: true }, '', location.href);
+      } catch (_) {}
     }
 
     async function startExam() {
@@ -235,16 +238,13 @@
       const pass = document.getElementById('stuPass').value.trim();
       const lockEl = document.getElementById('lockMsg');
       lockEl.innerText = '';
-
       if (!name || !grade || !section) {
         alert("Maaloo maqaa, kutaa fi daree guuti.");
         return;
       }
-
       document.getElementById('statusMsg').innerText = "Gaaffilee haaraa fe'aa jira...";
       questions = await getExamQuestions();
       document.getElementById('statusMsg').innerText = "";
-
       const store = loadStore();
       if (store.examPass && pass !== store.examPass) {
         alert("Password qormaataa dogoggora!");
@@ -254,7 +254,6 @@
         alert("Gaaffileen hin argamne! question.json mirkaneessi.");
         return;
       }
-
       currentAttemptKey = buildAttemptKey(name, grade, section, store.currentSubject || '');
       const attempts = loadAttempts();
       const existing = attempts[currentAttemptKey];
@@ -263,10 +262,8 @@
         alert(lockEl.innerText);
         return;
       }
-
       attempts[currentAttemptKey] = { status: 'locked', startedAt: existing?.startedAt || new Date().toISOString() };
       saveAttempts(attempts);
-
       student = { name, grade, section };
       answers = {};
       idx = 0;
@@ -275,16 +272,13 @@
       examActive = true;
       remainingSec = (parseInt(store.timer, 10) || 30) * 60;
       saveDraft();
-
       document.getElementById('startCard').classList.add('hidden');
       document.getElementById('resultCard').classList.add('hidden');
       document.getElementById('examCard').classList.remove('hidden');
-
       await enterFullscreenLock();
       updateWarningBadge();
       renderQ();
       updateTimer();
-
       clearInterval(timerId);
       timerId = setInterval(() => {
         remainingSec--;
@@ -370,43 +364,5 @@
       examActive = false;
       clearInterval(timerId);
       clearTimeout(autoNextTimer);
-
       let score = 0;
-      questions.forEach((q, i) => {
-        if (q.ans && answers[i] && answers[i].toUpperCase() === String(q.ans).toUpperCase()) score++;
-      });
-
-      const raw = loadStore();
-      raw.results.push({
-        name: student.name, grade: student.grade, section: student.section,
-        subject: raw.currentSubject || '', score, total: questions.length,
-        reason, warnings, date: new Date().toLocaleString()
-      });
-      localStorage.setItem(KEY, JSON.stringify(raw));
-
-      const attempts = loadAttempts();
-      if (currentAttemptKey) {
-        attempts[currentAttemptKey] = {
-          status: 'locked', submittedAt: new Date().toISOString(), score, total: questions.length
-        };
-        saveAttempts(attempts);
-      }
-      localStorage.removeItem(DRAFT_KEY);
-
-      if (document.fullscreenElement && document.exitFullscreen) {
-        document.exitFullscreen().catch(() => {});
-      }
-      document.getElementById('examCard').classList.add('hidden');
-      document.getElementById('resultCard').classList.remove('hidden');
-      document.getElementById('resSummary').innerText =
-        `${student.name} (${student.grade}${student.section}) — Qabxii: ${score} / ${questions.length}`;
-    }
-
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').then(reg => reg.update().catch(() => {})).catch(() => {});
-      });
-    }
-  </script>
-</body>
-</html>
+      questions.
