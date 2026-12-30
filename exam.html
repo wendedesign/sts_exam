@@ -14,6 +14,13 @@
       color: #0f172a;
       background: linear-gradient(135deg, rgba(15, 23, 42, 0.72), rgba(29, 78, 216, 0.58), rgba(14, 165, 233, 0.52)), url('image.jpg') center/cover no-repeat fixed;
     }
+    .no-copy, .no-copy * {
+      -webkit-user-select: none !important;
+      -moz-user-select: none !important;
+      -ms-user-select: none !important;
+      user-select: none !important;
+      -webkit-touch-callout: none !important;
+    }
     .wrap { max-width: 780px; margin: auto; }
     .card {
       position: relative;
@@ -47,18 +54,20 @@
     .hidden { display: none; }
     .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
     .badge { background: #eff6ff; color: #1e3a8a; padding: 6px 12px; border-radius: 999px; font-weight: 700; font-size: 14px; }
+    .warn-badge { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
     .opt { display: block; padding: 12px 14px; margin: 8px 0; border: 1.5px solid #cbd5e1; border-radius: 12px; cursor: pointer; background: #fff; font-size: 15px; }
     .opt input { width: auto; margin-right: 10px; }
     .nav { display: flex; gap: 10px; margin-top: 14px; }
     .nav > button { flex: 1; }
     .muted { color: #475569; font-size: 14px; }
+    .lock-msg { color: #b91c1c; font-weight: 700; margin-top: 8px; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <div id="startCard" class="card">
       <h2>Galmee Barataa</h2>
-      <p class="muted">Maqaa, kutaa, daree fi password qormaataa (yoo jiraate) galchuun eegali.</p>
+      <p class="muted">Maqaa, kutaa, daree fi password qormaataa (yoo jiraate) galchuun eegali. Yeroo jalqabde ba'anii deebi'uun hin danda'amu.</p>
       <input type="text" id="stuName" placeholder="Maqaa Guutuu">
       <div style="display:flex; gap:10px; flex-wrap:wrap;">
         <input type="text" id="stuGrade" placeholder="Kutaa (Fkn: 10)" style="flex:1; min-width:140px;">
@@ -67,11 +76,13 @@
       <input type="password" id="stuPass" placeholder="Password Qormaataa (yoo bulchaan kaa'e)">
       <button onclick="startExam()">Qormaata Eegali</button>
       <p id="statusMsg" class="muted"></p>
+      <p id="lockMsg" class="lock-msg"></p>
     </div>
 
-    <div id="examCard" class="card hidden">
+    <div id="examCard" class="card no-copy hidden">
       <div class="top">
         <span class="badge" id="progressBadge">Gaaffii 1 / 1</span>
+        <span class="badge warn-badge" id="warnBadge">Akeekkachiisa: 0 / 3</span>
         <span class="badge" id="timerBadge">30:00</span>
       </div>
       <h3 id="qText" style="margin-top:16px;"></h3>
@@ -79,22 +90,23 @@
       <div class="nav">
         <button class="btn-gray" onclick="prevQ()">Duraa</button>
         <button onclick="nextQ()">Itti Aanuu</button>
-        <button class="btn-green" onclick="submitExam()">Xumuri (Submit)</button>
+        <button class="btn-green" onclick="submitExam('manual')">Xumuri (Submit)</button>
       </div>
     </div>
 
     <div id="resultCard" class="card hidden">
       <h2>Bu'aa Qormaataa</h2>
       <p id="resSummary" style="font-size:18px; font-weight:700; color:#1e3a8a;"></p>
-      <p class="muted">Deebii sirrii (answer key) asitti hin mul'atu. Bu'aan kee kuufameera.</p>
-      <button onclick="resetExamSession()">Fuula Jalqabaatti Deebi'i</button>
+      <p class="muted">Qormaatni kun cufameera. Deebi'ee seenuun hin danda'amu.</p>
     </div>
   </div>
 
   <script>
     const KEY = 'offline_exam_bank_v1';
     const DRAFT_KEY = 'offline_exam_draft_v1';
+    const ATTEMPTS_KEY = 'sts_exam_attempts_v1';
     const CHANNEL_NAME = 'sts_exam_sync_v1';
+    const MAX_WARNINGS = 3;
     const syncChannel = ('BroadcastChannel' in window) ? new BroadcastChannel(CHANNEL_NAME) : null;
 
     let questions = [];
@@ -104,6 +116,27 @@
     let autoNextTimer = null;
     let remainingSec = 1800;
     let student = {};
+    let currentAttemptKey = '';
+    let warnings = 0;
+    let isSubmitting = false;
+
+    function buildAttemptKey(name, grade, section, subject = '') {
+      return [name, grade, section, subject]
+        .map(x => String(x || '').trim().toLowerCase())
+        .join('|');
+    }
+
+    function loadAttempts() {
+      try {
+        return JSON.parse(localStorage.getItem(ATTEMPTS_KEY) || '{}');
+      } catch (_) {
+        return {};
+      }
+    }
+
+    function saveAttempts(obj) {
+      localStorage.setItem(ATTEMPTS_KEY, JSON.stringify(obj));
+    }
 
     function loadStore() {
       const d = JSON.parse(localStorage.getItem(KEY) || '{}');
@@ -166,7 +199,15 @@
     }
 
     function saveDraft() {
-      sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ student, answers, idx, remainingSec }));
+      if (!currentAttemptKey) return;
+      localStorage.setItem(DRAFT_KEY, JSON.stringify({
+        attemptKey: currentAttemptKey,
+        student,
+        answers,
+        idx,
+        remainingSec,
+        warnings
+      }));
     }
 
     async function startExam() {
@@ -174,6 +215,8 @@
       const grade = document.getElementById('stuGrade').value.trim();
       const section = document.getElementById('stuSection').value.trim();
       const pass = document.getElementById('stuPass').value.trim();
+      const lockEl = document.getElementById('lockMsg');
+      lockEl.innerText = '';
 
       if (!name || !grade || !section) {
         alert("Maaloo maqaa, kutaa fi daree guuti.");
@@ -194,9 +237,26 @@
         return;
       }
 
+      currentAttemptKey = buildAttemptKey(name, grade, section, store.currentSubject || '');
+      const attempts = loadAttempts();
+      const existing = attempts[currentAttemptKey];
+
+      if (existing && existing.status === 'locked') {
+        lockEl.innerText = "Qormaata kana duraan jalqabdee/xumurtee jirta. Deebi'ee seenuun hin danda'amu.";
+        alert(lockEl.innerText);
+        return;
+      }
+
+      attempts[currentAttemptKey] = {
+        status: 'locked',
+        startedAt: existing?.startedAt || new Date().toISOString()
+      };
+      saveAttempts(attempts);
+
       student = { name, grade, section };
       answers = {};
       idx = 0;
+      warnings = 0;
       remainingSec = (parseInt(store.timer, 10) || 30) * 60;
       saveDraft();
 
@@ -204,6 +264,7 @@
       document.getElementById('resultCard').classList.add('hidden');
       document.getElementById('examCard').classList.remove('hidden');
 
+      updateWarningBadge();
       renderQ();
       updateTimer();
       clearInterval(timerId);
@@ -211,8 +272,12 @@
         remainingSec--;
         updateTimer();
         saveDraft();
-        if (remainingSec <= 0) submitExam();
+        if (remainingSec <= 0) submitExam('timeout');
       }, 1000);
+    }
+
+    function updateWarningBadge() {
+      document.getElementById('warnBadge').innerText = `Akeekkachiisa: ${warnings} / ${MAX_WARNINGS}`;
     }
 
     function updateTimer() {
@@ -271,8 +336,42 @@
       }
     }
 
+    function registerViolation(reason) {
+      if (isSubmitting) return;
+      if (document.getElementById('examCard').classList.contains('hidden')) return;
+      warnings++;
+      updateWarningBadge();
+      saveDraft();
+      if (warnings >= MAX_WARNINGS) {
+        submitExam('violation:' + reason);
+      } else {
+        alert(`Akeekkachiisa (${warnings}/${MAX_WARNINGS}): Fuula qormaataa keessaa ba'uun ykn copy gochuun hin hayyamamu!`);
+      }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) registerViolation('tab_switch');
+    });
+
+    ['copy', 'cut', 'paste', 'contextmenu', 'dragstart'].forEach(ev => {
+      document.addEventListener(ev, (e) => {
+        if (!document.getElementById('examCard').classList.contains('hidden')) {
+          e.preventDefault();
+        }
+      });
+    });
+
     document.addEventListener('keydown', (e) => {
       if (document.getElementById('examCard').classList.contains('hidden')) return;
+      const key = e.key.toLowerCase();
+      if ((e.ctrlKey || e.metaKey) && ['c', 'x', 'v', 'u', 's', 'p', 'a'].includes(key)) {
+        e.preventDefault();
+        return;
+      }
+      if (key === 'f12' || ((e.ctrlKey || e.metaKey) && e.shiftKey && ['i', 'j', 'c'].includes(key))) {
+        e.preventDefault();
+        return;
+      }
       const k = e.key.toUpperCase();
       if (['A', 'B', 'C', 'D'].includes(k)) {
         const input = document.querySelector(`input[name="opt"][value="${k}"]`);
@@ -285,13 +384,17 @@
       }
     });
 
-    function submitExam() {
+    function submitExam(reason = 'manual') {
+      if (isSubmitting) return;
+      isSubmitting = true;
       clearInterval(timerId);
       clearTimeout(autoNextTimer);
+
       let score = 0;
       questions.forEach((q, i) => {
         if (q.ans && answers[i] && answers[i].toUpperCase() === String(q.ans).toUpperCase()) score++;
       });
+
       const raw = JSON.parse(localStorage.getItem(KEY) || '{}');
       raw.results = Array.isArray(raw.results) ? raw.results : [];
       raw.results.push({
@@ -301,19 +404,27 @@
         subject: raw.currentSubject || '',
         score,
         total: questions.length,
+        reason,
+        warnings,
         date: new Date().toLocaleString()
       });
       localStorage.setItem(KEY, JSON.stringify(raw));
-      sessionStorage.removeItem(DRAFT_KEY);
+
+      const attempts = loadAttempts();
+      if (currentAttemptKey) {
+        attempts[currentAttemptKey] = {
+          status: 'locked',
+          submittedAt: new Date().toISOString(),
+          score,
+          total: questions.length
+        };
+        saveAttempts(attempts);
+      }
+      localStorage.removeItem(DRAFT_KEY);
 
       document.getElementById('examCard').classList.add('hidden');
       document.getElementById('resultCard').classList.remove('hidden');
       document.getElementById('resSummary').innerText = `${student.name} (${student.grade}${student.section}) — Qabxii: ${score} / ${questions.length}`;
-    }
-
-    function resetExamSession() {
-      sessionStorage.removeItem(DRAFT_KEY);
-      location.reload();
     }
 
     if (syncChannel) {
