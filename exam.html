@@ -9,12 +9,22 @@
   <meta name="theme-color" content="#1e3a8a">
   <style>
     * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
-    body {
-      margin: 0;
+    html, body {
+      width: 100%;
       min-height: 100vh;
-      padding: 16px;
+      margin: 0;
+    }
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
       color: #0f172a;
       background: linear-gradient(135deg, rgba(15, 23, 42, 0.72), rgba(29, 78, 216, 0.58), rgba(14, 165, 233, 0.52)), url('image.jpg') center/cover no-repeat fixed;
+    }
+    body.exam-running {
+      padding: 28px;
+      overflow: hidden;
     }
     .no-copy, .no-copy * {
       -webkit-user-select: none !important;
@@ -23,15 +33,30 @@
       user-select: none !important;
       -webkit-touch-callout: none !important;
     }
-    .wrap { max-width: 780px; margin: auto; }
+    .wrap {
+      width: 100%;
+      max-width: 780px;
+      margin: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
     .card {
       position: relative;
+      width: 100%;
       background: rgba(255, 255, 255, 0.96);
       border-radius: 18px;
-      padding: 20px;
+      padding: 22px;
       margin-bottom: 16px;
-      box-shadow: 0 18px 40px rgba(2, 6, 23, 0.25);
+      box-shadow: 0 18px 40px rgba(2, 6, 23, 0.28);
       overflow: hidden;
+    }
+    #examCard {
+      max-width: 760px;
+      max-height: calc(100vh - 56px);
+      overflow-y: auto;
+      margin-bottom: 0;
     }
     .head-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
     .lang-pill {
@@ -67,7 +92,7 @@
     button:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-green { background: linear-gradient(135deg, #16a34a, #15803d); }
     .btn-gray { background: #475569; }
-    .hidden { display: none; }
+    .hidden { display: none !important; }
     .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .badge { background: #eff6ff; color: #1e3a8a; padding: 6px 12px; border-radius: 999px; font-weight: 700; font-size: 14px; }
     .warn-badge { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
@@ -110,7 +135,7 @@
         <span id="adminLangBadge" class="lang-pill">Afaan: OM</span>
       </div>
       <p id="formPrompt" class="form-prompt">Odeeffannoo armaan gadii guutaa</p>
-      <p id="formDesc" class="muted">Maqaa, kutaa, daree, gosa barnootaa fi password qormaataa (yoo jiraate) galchuun eegali. Yeroo jalqabde fullscreen ta'a; Xumuri (Submit) malee ba'uun hin danda'amu.</p>
+      <p id="formDesc" class="muted">Maqaa, kutaa, daree, gosa barnootaa fi password qormaataa (yoo jiraate) galchuun eegali. Yeroo jalqabde fullscreen ta'a.</p>
       <div id="resumeBanner" class="resume-box hidden">
         <b id="resumeTitle">Qormaanni addaan cite jira!</b>
         <p id="resumeText" class="muted" style="margin:4px 0 8px;"></p>
@@ -268,9 +293,7 @@
     }
 
     function buildAttemptKey(name, grade, section, subject = '') {
-      return [name, grade, section, subject]
-        .map(x => String(x || '').trim().toLowerCase())
-        .join('|');
+      return [name, grade, section, subject].map(x => String(x || '').trim().toLowerCase()).join('|');
     }
 
     function loadAttempts() {
@@ -348,13 +371,8 @@
 
     async function verifyExamPass(store, inputPass) {
       const entered = String(inputPass || '').trim();
-      if (store.examPassHash) {
-        const hashed = await sha256Hex(entered);
-        return hashed === store.examPassHash;
-      }
-      if (store.examPass) {
-        return entered === String(store.examPass).trim();
-      }
+      if (store.examPassHash) return (await sha256Hex(entered)) === store.examPassHash;
+      if (store.examPass) return entered === String(store.examPass).trim();
       return true;
     }
 
@@ -363,27 +381,18 @@
       const allSubjects = subs.length ? subs : ['General'];
       const perms = Array.isArray(store.permissions) ? store.permissions : [];
       if (!perms.length) return { allowed: allSubjects, mode: 'all' };
-
       const n = String(name || '').trim().toLowerCase();
       const g = String(grade || '').trim().toLowerCase();
       const sec = String(section || '').trim().toLowerCase();
-
       const matching = perms.filter(p => {
         const pn = String(p.name || '*').trim().toLowerCase();
         const pg = String(p.grade || '*').trim().toLowerCase();
         const ps = String(p.section || '*').trim().toLowerCase();
         return (pn === '*' || pn === n) && (pg === '*' || pg === g) && (ps === '*' || ps === sec);
       });
-
       if (!matching.length) return { allowed: allSubjects, mode: 'all' };
-
       const allowedSet = new Set();
-      matching.forEach(p => {
-        (p.allowedSubjects || []).forEach(s => {
-          if (allSubjects.includes(s)) allowedSet.add(s);
-        });
-      });
-
+      matching.forEach(p => (p.allowedSubjects || []).forEach(s => { if (allSubjects.includes(s)) allowedSet.add(s); }));
       return { allowed: Array.from(allowedSet), mode: 'restricted' };
     }
 
@@ -393,34 +402,21 @@
       const hint = document.getElementById('subjectAccessHint');
       const startBtn = document.getElementById('startBtn');
       if (!sel) return;
-
       const name = document.getElementById('stuName')?.value || '';
       const grade = document.getElementById('stuGrade')?.value || '';
       const section = document.getElementById('stuSection')?.value || '';
       const t = I18N[getAdminLang()] || I18N.om;
-
       const { allowed, mode } = getAllowedSubjectsForStudent(store, name, grade, section);
       const prev = sel.value || store.currentSubject || allowed[0] || '';
-
       if (!allowed.length) {
-        sel.innerHTML = '';
-        sel.disabled = true;
+        sel.innerHTML = ''; sel.disabled = true;
         if (startBtn) startBtn.disabled = true;
-        if (hint) {
-          hint.innerText = t.noSubjectHint;
-          hint.style.color = '#b91c1c';
-        }
+        if (hint) { hint.innerText = t.noSubjectHint; hint.style.color = '#b91c1c'; }
         return;
       }
-
       sel.disabled = false;
       if (startBtn) startBtn.disabled = false;
-      sel.innerHTML = allowed.map(s => {
-        const safe = escapeHtml(s);
-        const selected = s === prev ? 'selected' : '';
-        return `<option value="${safe}" ${selected}>${safe}</option>`;
-      }).join('');
-
+      sel.innerHTML = allowed.map(s => `<option value="${escapeHtml(s)}" ${s === prev ? 'selected' : ''}>${escapeHtml(s)}</option>`).join('');
       if (hint) {
         hint.innerText = mode === 'restricted' ? t.restrictedHint : t.allSubjectsHint;
         hint.style.color = '#1e3a8a';
@@ -428,8 +424,7 @@
     }
 
     function isSubjectAllowed(store, name, grade, section, subject) {
-      const { allowed } = getAllowedSubjectsForStudent(store, name, grade, section);
-      return allowed.includes(subject);
+      return getAllowedSubjectsForStudent(store, name, grade, section).allowed.includes(subject);
     }
 
     function extractQuestionsForSubject(data, subject) {
@@ -447,18 +442,14 @@
     }
 
     async function fetchLatestQuestionJson() {
-      const url = `./question.json?t=${Date.now()}`;
-      const res = await fetch(url, { cache: 'no-store' });
+      const res = await fetch(`./question.json?t=${Date.now()}`, { cache: 'no-store' });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       const raw = loadStore();
       if (data && !Array.isArray(data) && typeof data === 'object') {
         if (typeof data.examPass === 'string') raw.examPass = data.examPass;
         if (typeof data.examPassHash === 'string') raw.examPassHash = data.examPassHash;
-        if (typeof data.lang === 'string' && I18N[data.lang]) {
-          raw.lang = data.lang;
-          localStorage.setItem(LANG_KEY, data.lang);
-        }
+        if (typeof data.lang === 'string' && I18N[data.lang]) { raw.lang = data.lang; localStorage.setItem(LANG_KEY, data.lang); }
         if (data.timer) raw.timer = data.timer;
         if (Array.isArray(data.subjects)) raw.subjects = data.subjects;
         if (data.currentSubject) raw.currentSubject = data.currentSubject;
@@ -476,9 +467,7 @@
         const data = await fetchLatestQuestionJson();
         const qs = extractQuestionsForSubject(data, subject);
         if (qs && qs.length > 0) return qs;
-      } catch (e) {
-        console.warn('question.json fetch failed:', e);
-      }
+      } catch (_) {}
       if (typeof window.loadExamQuestions === 'function') {
         try {
           const loaded = await window.loadExamQuestions();
@@ -487,48 +476,24 @@
         } catch (_) {}
       }
       const stored = loadStore();
-      if (subject && Array.isArray(stored.questionsBySubject[subject]) && stored.questionsBySubject[subject].length) {
-        return stored.questionsBySubject[subject];
-      }
+      if (subject && Array.isArray(stored.questionsBySubject[subject]) && stored.questionsBySubject[subject].length) return stored.questionsBySubject[subject];
       if (stored.questions.length > 0) return stored.questions;
       const map = stored.questionsBySubject || {};
       const firstKey = Object.keys(map).find(k => Array.isArray(map[k]) && map[k].length);
       return firstKey ? map[firstKey] : [];
     }
 
-    function loadDraft() {
-      try { return JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); } catch (_) { return null; }
-    }
-
+    function loadDraft() { try { return JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); } catch (_) { return null; } }
     function saveDraft() {
       if (!currentAttemptKey) return;
-      localStorage.setItem(DRAFT_KEY, JSON.stringify({
-        attemptKey: currentAttemptKey,
-        student,
-        subject: selectedSubject,
-        answers,
-        idx,
-        remainingSec,
-        warnings,
-        updatedAt: new Date().toISOString()
-      }));
+      localStorage.setItem(DRAFT_KEY, JSON.stringify({ attemptKey: currentAttemptKey, student, subject: selectedSubject, answers, idx, remainingSec, warnings, updatedAt: new Date().toISOString() }));
     }
 
     function checkDraftBanner() {
-      const draft = loadDraft();
-      const attempts = loadAttempts();
-      const banner = document.getElementById('resumeBanner');
-      const text = document.getElementById('resumeText');
-      if (!draft || !draft.attemptKey || !draft.student?.name) {
-        banner.classList.add('hidden');
-        return;
-      }
-      const att = attempts[draft.attemptKey];
-      if (att && att.status === 'submitted') {
-        localStorage.removeItem(DRAFT_KEY);
-        banner.classList.add('hidden');
-        return;
-      }
+      const draft = loadDraft(), attempts = loadAttempts();
+      const banner = document.getElementById('resumeBanner'), text = document.getElementById('resumeText');
+      if (!draft || !draft.attemptKey || !draft.student?.name) { banner.classList.add('hidden'); return; }
+      if (attempts[draft.attemptKey]?.status === 'submitted') { localStorage.removeItem(DRAFT_KEY); banner.classList.add('hidden'); return; }
       const mins = Math.max(0, Math.ceil((draft.remainingSec || 0) / 60));
       text.innerText = `${draft.student.name} (${draft.student.grade || ''}${draft.student.section || ''}) — ${draft.subject || ''} | ~${mins} min`;
       banner.classList.remove('hidden');
@@ -538,55 +503,49 @@
       clearInterval(timerId);
       timerId = setInterval(() => {
         remainingSec = Math.max(0, remainingSec - 1);
-        updateTimer();
-        saveDraft();
+        updateTimer(); saveDraft();
         if (remainingSec <= 0) submitExam('timeout');
       }, 1000);
     }
 
-    async function resumeDraftExam() {
-      const draft = loadDraft();
-      if (!draft) return;
-      const attempts = loadAttempts();
-      const att = attempts[draft.attemptKey];
-      if (att && att.status === 'submitted') {
-        alert('Qormaatni kun duraan xumurameera.');
-        checkDraftBanner();
-        return;
-      }
-      student = draft.student;
-      selectedSubject = draft.subject || '';
-      currentAttemptKey = draft.attemptKey;
-      answers = draft.answers || {};
-      idx = draft.idx || 0;
-      remainingSec = Number.isFinite(draft.remainingSec) ? draft.remainingSec : 1800;
-      warnings = draft.warnings || 0;
-      questions = await getExamQuestions(selectedSubject);
-      if (!questions.length) {
-        alert('Gaaffileen draft sanaaf argamuu hin dandeenye.');
-        return;
-      }
-      idx = Math.min(Math.max(0, idx), questions.length - 1);
-      isSubmitting = false;
-      examActive = true;
-      document.getElementById('startCard').classList.add('hidden');
-      document.getElementById('resultCard').classList.add('hidden');
-      document.getElementById('examCard').classList.remove('hidden');
-      await enterFullscreenLock();
-      updateWarningBadge();
-      renderQ();
-      updateTimer();
-      startTimerLoop();
+    function getFullscreenElement() {
+      return document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement || null;
     }
 
     async function enterFullscreenLock() {
       const el = document.documentElement;
       try {
-        if (!document.fullscreenElement && el.requestFullscreen) {
-          await el.requestFullscreen({ navigationUI: 'hide' });
+        if (!getFullscreenElement()) {
+          if (el.requestFullscreen) await el.requestFullscreen({ navigationUI: 'hide' });
+          else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+          else if (el.msRequestFullscreen) el.msRequestFullscreen();
         }
       } catch (_) {}
       try { history.pushState({ examLock: true }, '', location.href); } catch (_) {}
+    }
+
+    function showExamCenterView() {
+      document.body.classList.add('exam-running');
+      document.getElementById('startCard').classList.add('hidden');
+      document.getElementById('resultCard').classList.add('hidden');
+      document.getElementById('examCard').classList.remove('hidden');
+    }
+
+    async function resumeDraftExam() {
+      const draft = loadDraft();
+      if (!draft) return;
+      if (loadAttempts()[draft.attemptKey]?.status === 'submitted') { alert('Qormaatni kun duraan xumurameera.'); checkDraftBanner(); return; }
+      student = draft.student; selectedSubject = draft.subject || ''; currentAttemptKey = draft.attemptKey;
+      answers = draft.answers || {}; idx = draft.idx || 0;
+      remainingSec = Number.isFinite(draft.remainingSec) ? draft.remainingSec : 1800;
+      warnings = draft.warnings || 0;
+      questions = await getExamQuestions(selectedSubject);
+      if (!questions.length) { alert('Gaaffileen draft sanaaf argamuu hin dandeenye.'); return; }
+      idx = Math.min(Math.max(0, idx), questions.length - 1);
+      isSubmitting = false; examActive = true;
+      showExamCenterView();
+      await enterFullscreenLock();
+      updateWarningBadge(); renderQ(); updateTimer(); startTimerLoop();
     }
 
     async function startExam() {
@@ -594,16 +553,10 @@
       const grade = document.getElementById('stuGrade').value.trim();
       const section = document.getElementById('stuSection').value.trim();
       const pass = document.getElementById('stuPass').value.trim();
-      const statusEl = document.getElementById('statusMsg');
-      const lockEl = document.getElementById('lockMsg');
-      const btn = document.getElementById('startBtn');
+      const statusEl = document.getElementById('statusMsg'), lockEl = document.getElementById('lockMsg'), btn = document.getElementById('startBtn');
       lockEl.innerText = '';
-      if (!name || !grade || !section) {
-        alert('Maaloo maqaa, kutaa fi daree guuti.');
-        return;
-      }
-      btn.disabled = true;
-      statusEl.innerText = "Gaaffilee haaraa fe'aa jira...";
+      if (!name || !grade || !section) { alert('Maaloo maqaa, kutaa fi daree guuti.'); return; }
+      btn.disabled = true; statusEl.innerText = "Gaaffilee haaraa fe'aa jira...";
       try {
         await fetchLatestQuestionJson().catch(() => null);
         const storeNow = loadStore();
@@ -611,69 +564,34 @@
         selectedSubject = document.getElementById('stuSubject').value || '';
         if (!selectedSubject || !isSubjectAllowed(storeNow, name, grade, section, selectedSubject)) {
           lockEl.innerText = `Gosti barnootaa "${selectedSubject || '-'}" maqaa/kutaa/daree keetiif hin eeyyamamne.`;
-          alert(lockEl.innerText);
-          return;
+          alert(lockEl.innerText); return;
         }
         questions = await getExamQuestions(selectedSubject);
-      } finally {
-        btn.disabled = false;
-        statusEl.innerText = '';
-      }
+      } finally { btn.disabled = false; statusEl.innerText = ''; }
 
       const store = loadStore();
-      const passOk = await verifyExamPass(store, pass);
-      if (!passOk) {
-        alert('Password qormaataa dogoggora!');
-        return;
-      }
-      if (!questions.length) {
-        lockEl.innerText = 'Gaaffileen hin argamne! question.json (JSON sirrii) fi GitHub Pages deploy mirkaneessi.';
-        alert(lockEl.innerText);
-        return;
-      }
+      if (!(await verifyExamPass(store, pass))) { alert('Password qormaataa dogoggora!'); return; }
+      if (!questions.length) { lockEl.innerText = 'Gaaffileen hin argamne!'; alert(lockEl.innerText); return; }
 
       currentAttemptKey = buildAttemptKey(name, grade, section, selectedSubject);
       const attempts = loadAttempts();
       const existing = attempts[currentAttemptKey];
-      if (existing && existing.status === 'submitted') {
-        lockEl.innerText = "Qormaata kana duraan xumurtee jirta. Deebi'ee seenuun hin danda'amu.";
-        alert(lockEl.innerText);
-        return;
-      }
+      if (existing?.status === 'submitted') { lockEl.innerText = "Qormaata kana duraan xumurtee jirta."; alert(lockEl.innerText); return; }
 
       const draft = loadDraft();
       if (draft && draft.attemptKey === currentAttemptKey && !existing?.status) {
-        const cont = confirm('Yaalii kee kan duraa argameera. Bakka dhaabde irraa itti fufuu barbaaddaa?');
-        if (cont) {
-          await resumeDraftExam();
-          return;
-        }
+        if (confirm('Yaalii kee kan duraa argameera. Bakka dhaabde irraa itti fufuu barbaaddaa?')) { await resumeDraftExam(); return; }
       }
 
-      attempts[currentAttemptKey] = {
-        status: 'in_progress',
-        startedAt: existing?.startedAt || new Date().toISOString()
-      };
+      attempts[currentAttemptKey] = { status: 'in_progress', startedAt: existing?.startedAt || new Date().toISOString() };
       saveAttempts(attempts);
-
       student = { name, grade, section, subject: selectedSubject };
-      answers = {};
-      idx = 0;
-      warnings = 0;
-      lastViolationAt = 0;
-      isSubmitting = false;
-      examActive = true;
+      answers = {}; idx = 0; warnings = 0; lastViolationAt = 0; isSubmitting = false; examActive = true;
       remainingSec = (parseInt(store.timer, 10) || 30) * 60;
       saveDraft();
-
-      document.getElementById('startCard').classList.add('hidden');
-      document.getElementById('resultCard').classList.add('hidden');
-      document.getElementById('examCard').classList.remove('hidden');
+      showExamCenterView();
       await enterFullscreenLock();
-      updateWarningBadge();
-      renderQ();
-      updateTimer();
-      startTimerLoop();
+      updateWarningBadge(); renderQ(); updateTimer(); startTimerLoop();
     }
 
     function updateWarningBadge() {
@@ -693,9 +611,8 @@
       if (!q) return;
       document.getElementById('progressBadge').innerText = `${t.qPrefix} ${idx + 1} / ${questions.length}`;
       document.getElementById('qText').innerText = `${idx + 1}. ${q.q}`;
-      const box = document.getElementById('optsBox');
       const letters = ['A', 'B', 'C', 'D'];
-      box.innerHTML = letters.map(L => {
+      document.getElementById('optsBox').innerHTML = letters.map(L => {
         const val = (q.opts && q.opts[L]) ? q.opts[L] : '';
         const isSel = answers[idx] === L;
         return `<label class="opt ${isSel ? 'selected' : ''}"><input type="radio" name="opt" value="${L}" ${isSel ? 'checked' : ''} onchange="selectAns('${L}')"><b>${L}.</b> ${escapeHtml(val)}</label>`;
@@ -711,23 +628,11 @@
       saveDraft();
     }
 
-    function prevQ() {
-      if (idx > 0) {
-        idx--;
-        saveDraft();
-        renderQ();
-      }
-    }
-
+    function prevQ() { if (idx > 0) { idx--; saveDraft(); renderQ(); } }
     function nextQ() {
       const t = I18N[getAdminLang()] || I18N.om;
-      if (idx < questions.length - 1) {
-        idx++;
-        saveDraft();
-        renderQ();
-      } else {
-        alert(t.lastQAlert);
-      }
+      if (idx < questions.length - 1) { idx++; saveDraft(); renderQ(); }
+      else alert(t.lastQAlert);
     }
 
     function registerViolation(reason) {
@@ -735,148 +640,68 @@
       const now = Date.now();
       if (now - lastViolationAt < VIOLATION_COOLDOWN_MS) return;
       lastViolationAt = now;
-
       const t = I18N[getAdminLang()] || I18N.om;
-      warnings++;
-      updateWarningBadge();
-      saveDraft();
-      if (warnings >= MAX_WARNINGS) {
-        submitExam('violation:' + reason);
-      } else {
-        alert(`${t.warnPrefix} (${warnings}/${MAX_WARNINGS}): ${t.warnAlert}`);
-        enterFullscreenLock();
-      }
+      warnings++; updateWarningBadge(); saveDraft();
+      if (warnings >= MAX_WARNINGS) submitExam('violation:' + reason);
+      else { alert(`${t.warnPrefix} (${warnings}/${MAX_WARNINGS}): ${t.warnAlert}`); enterFullscreenLock(); }
     }
 
-    window.addEventListener('popstate', () => {
-      if (!examActive || isSubmitting) return;
-      try { history.pushState({ examLock: true }, '', location.href); } catch (_) {}
-      registerViolation('back_button');
+    window.addEventListener('popstate', () => { if (examActive && !isSubmitting) { try { history.pushState({ examLock: true }, '', location.href); } catch (_) {} registerViolation('back_button'); } });
+    ['fullscreenchange', 'webkitfullscreenchange', 'MSFullscreenChange'].forEach(ev => {
+      document.addEventListener(ev, () => { if (examActive && !isSubmitting && !getFullscreenElement()) registerViolation('exit_fullscreen'); });
     });
-
-    document.addEventListener('fullscreenchange', () => {
-      if (examActive && !isSubmitting && !document.fullscreenElement) {
-        registerViolation('exit_fullscreen');
-      }
-    });
-
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden && examActive && !isSubmitting) {
-        registerViolation('tab_switch');
-      }
-    });
-
-    window.addEventListener('beforeunload', (e) => {
-      if (!examActive || isSubmitting) return;
-      saveDraft();
-      e.preventDefault();
-      e.returnValue = '';
-      return '';
-    });
-
-    window.addEventListener('pagehide', () => {
-      if (examActive && !isSubmitting) saveDraft();
-    });
-
-    ['copy', 'cut', 'paste', 'contextmenu', 'dragstart'].forEach(ev => {
-      document.addEventListener(ev, (e) => {
-        if (examActive && !isSubmitting) e.preventDefault();
-      });
-    });
+    document.addEventListener('visibilitychange', () => { if (document.hidden && examActive && !isSubmitting) registerViolation('tab_switch'); });
+    window.addEventListener('beforeunload', (e) => { if (examActive && !isSubmitting) { saveDraft(); e.preventDefault(); e.returnValue = ''; return ''; } });
+    window.addEventListener('pagehide', () => { if (examActive && !isSubmitting) saveDraft(); });
+    ['copy', 'cut', 'paste', 'contextmenu', 'dragstart'].forEach(ev => document.addEventListener(ev, (e) => { if (examActive && !isSubmitting) e.preventDefault(); }));
 
     document.addEventListener('keydown', (e) => {
       if (!examActive || isSubmitting) return;
       const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
       if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
       const key = e.key.toLowerCase();
-      if ((e.ctrlKey || e.metaKey) && ['c', 'x', 'v', 'u', 's', 'p', 'a'].includes(key)) {
-        e.preventDefault();
-        return;
-      }
-      if (key === 'f12' || ((e.ctrlKey || e.metaKey) && e.shiftKey && ['i', 'j', 'c'].includes(key))) {
-        e.preventDefault();
-        return;
-      }
+      if ((e.ctrlKey || e.metaKey) && ['c', 'x', 'v', 'u', 's', 'p', 'a'].includes(key)) { e.preventDefault(); return; }
+      if (key === 'f12' || ((e.ctrlKey || e.metaKey) && e.shiftKey && ['i', 'j', 'c'].includes(key))) { e.preventDefault(); return; }
       const k = e.key.toUpperCase();
-      if (['A', 'B', 'C', 'D'].includes(k)) {
-        const input = document.querySelector(`input[name="opt"][value="${k}"]`);
-        if (input) input.checked = true;
-        selectAns(k);
-      } else if (e.key === 'ArrowRight') {
-        nextQ();
-      } else if (e.key === 'ArrowLeft') {
-        prevQ();
-      }
+      if (['A', 'B', 'C', 'D'].includes(k)) { const input = document.querySelector(`input[name="opt"][value="${k}"]`); if (input) input.checked = true; selectAns(k); }
+      else if (e.key === 'ArrowRight') nextQ();
+      else if (e.key === 'ArrowLeft') prevQ();
     });
 
     function buildReceiptCode(payload) {
       const raw = `${payload.name}|${payload.grade}${payload.section}|${payload.subject}|${payload.score}/${payload.total}|${payload.submittedAt}`;
       let hash = 0;
-      for (let i = 0; i < raw.length; i++) {
-        hash = ((hash << 5) - hash) + raw.charCodeAt(i);
-        hash |= 0;
-      }
+      for (let i = 0; i < raw.length; i++) { hash = ((hash << 5) - hash) + raw.charCodeAt(i); hash |= 0; }
       return `STS-${Math.abs(hash).toString(36).toUpperCase()}-${payload.score}of${payload.total}`;
     }
 
     function submitExam(reason = 'manual') {
       if (isSubmitting) return;
       const t = I18N[getAdminLang()] || I18N.om;
-      isSubmitting = true;
-      examActive = false;
-      clearInterval(timerId);
+      isSubmitting = true; examActive = false; clearInterval(timerId);
+      document.body.classList.remove('exam-running');
 
       let score = 0;
-      questions.forEach((q, i) => {
-        if (q.ans && answers[i] && answers[i].toUpperCase() === String(q.ans).toUpperCase()) score++;
-      });
-
+      questions.forEach((q, i) => { if (q.ans && answers[i] && answers[i].toUpperCase() === String(q.ans).toUpperCase()) score++; });
       const submittedAt = new Date().toISOString();
       const subj = selectedSubject || student.subject || '';
-      const receipt = buildReceiptCode({
-        name: student.name,
-        grade: student.grade,
-        section: student.section,
-        subject: subj,
-        score,
-        total: questions.length,
-        submittedAt
-      });
+      const receipt = buildReceiptCode({ name: student.name, grade: student.grade, section: student.section, subject: subj, score, total: questions.length, submittedAt });
 
       const raw = loadStore();
-      raw.results.push({
-        name: student.name,
-        grade: student.grade,
-        section: student.section,
-        subject: subj || raw.currentSubject || '',
-        score,
-        total: questions.length,
-        reason,
-        warnings,
-        receipt,
-        date: new Date().toLocaleString()
-      });
+      raw.results.push({ name: student.name, grade: student.grade, section: student.section, subject: subj || raw.currentSubject || '', score, total: questions.length, reason, warnings, receipt, date: new Date().toLocaleString() });
       localStorage.setItem(KEY, JSON.stringify(raw));
 
       const attempts = loadAttempts();
-      if (currentAttemptKey) {
-        attempts[currentAttemptKey] = {
-          status: 'submitted',
-          submittedAt,
-          score,
-          total: questions.length,
-          receipt
-        };
-        saveAttempts(attempts);
-      }
+      if (currentAttemptKey) { attempts[currentAttemptKey] = { status: 'submitted', submittedAt, score, total: questions.length, receipt }; saveAttempts(attempts); }
       localStorage.removeItem(DRAFT_KEY);
 
-      if (syncChannel) {
-        try { syncChannel.postMessage({ type: 'exam_submitted', student, score, total: questions.length, receipt }); } catch (_) {}
-      }
-      if (document.fullscreenElement && document.exitFullscreen) {
-        document.exitFullscreen().catch(() => {});
-      }
+      if (syncChannel) { try { syncChannel.postMessage({ type: 'exam_submitted', student, score, total: questions.length, receipt }); } catch (_) {} }
+      try {
+        if (getFullscreenElement()) {
+          if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+          else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+        }
+      } catch (_) {}
 
       document.getElementById('examCard').classList.add('hidden');
       document.getElementById('resultCard').classList.remove('hidden');
@@ -885,25 +710,17 @@
     }
 
     window.addEventListener('storage', (e) => {
-      if (e.key === LANG_KEY && e.newValue) {
-        applyLanguage(e.newValue);
-      } else if (e.key === KEY && e.newValue) {
-        try {
-          const d = JSON.parse(e.newValue);
-          refreshAllowedSubjects(d);
-          if (d && d.lang) applyLanguage(d.lang);
-        } catch (_) {}
+      if (e.key === LANG_KEY && e.newValue) applyLanguage(e.newValue);
+      else if (e.key === KEY && e.newValue) {
+        try { const d = JSON.parse(e.newValue); refreshAllowedSubjects(d); if (d && d.lang) applyLanguage(d.lang); } catch (_) {}
       }
     });
 
     if (syncChannel) {
       syncChannel.onmessage = async (ev) => {
         if (!ev.data) return;
-        if (ev.data.type === 'LANG_CHANGED' && ev.data.lang) {
-          applyLanguage(ev.data.lang);
-        } else if (ev.data.type === 'GITHUB_PUBLISHED' || ev.data.type === 'EXAM_BANK_UPDATED') {
-          await fetchLatestQuestionJson().catch(() => null);
-        }
+        if (ev.data.type === 'LANG_CHANGED' && ev.data.lang) applyLanguage(ev.data.lang);
+        else if (ev.data.type === 'GITHUB_PUBLISHED' || ev.data.type === 'EXAM_BANK_UPDATED') await fetchLatestQuestionJson().catch(() => null);
       };
     }
 
@@ -914,14 +731,8 @@
       checkDraftBanner();
       fetchLatestQuestionJson().catch(() => null);
       if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.addEventListener('message', async (ev) => {
-          if (ev.data && ev.data.type === 'REFRESH_QUESTION_JSON') {
-            await fetchLatestQuestionJson().catch(() => null);
-          }
-        });
-        navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
-          .then(reg => reg.update().catch(() => {}))
-          .catch(() => {});
+        navigator.serviceWorker.addEventListener('message', async (ev) => { if (ev.data?.type === 'REFRESH_QUESTION_JSON') await fetchLatestQuestionJson().catch(() => null); });
+        navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(reg => reg.update().catch(() => {})).catch(() => {});
       }
     });
   </script>
