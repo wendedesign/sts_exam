@@ -10,41 +10,53 @@
   <style>
     * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
     body {
-      margin: 0; min-height: 100vh; padding: 16px; color: #0f172a;
+      margin: 0;
+      min-height: 100vh;
+      padding: 16px;
+      color: #0f172a;
       background: linear-gradient(135deg, rgba(15, 23, 42, 0.72), rgba(29, 78, 216, 0.58), rgba(14, 165, 233, 0.52)), url('image.jpg') center/cover no-repeat fixed;
     }
     .no-copy, .no-copy * {
-      -webkit-user-select: none !important; -moz-user-select: none !important;
-      -ms-user-select: none !important; user-select: none !important;
+      -webkit-user-select: none !important;
+      -moz-user-select: none !important;
+      -ms-user-select: none !important;
+      user-select: none !important;
       -webkit-touch-callout: none !important;
     }
     .wrap { max-width: 780px; margin: auto; }
     .card {
-      position: relative; background: rgba(255, 255, 255, 0.96);
-      border-radius: 18px; padding: 20px; margin-bottom: 16px;
-      box-shadow: 0 18px 40px rgba(2, 6, 23, 0.25); overflow: hidden;
+      position: relative;
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: 18px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 18px 40px rgba(2, 6, 23, 0.25);
+      overflow: hidden;
     }
     .head-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
     .lang-bar { display: flex; gap: 6px; }
-    .lang-btn {
-      width: auto; padding: 6px 10px; margin: 0; font-size: 13px;
-      border-radius: 8px; background: #e2e8f0; color: #0f172a;
-    }
+    .lang-btn { width: auto; padding: 6px 10px; margin: 0; font-size: 13px; border-radius: 8px; background: #e2e8f0; color: #0f172a; }
     .lang-btn.active { background: #1d4ed8; color: #fff; }
     h2, h3 { margin: 0 0 8px; color: #1e3a8a; }
     .form-prompt {
-      margin: 0 0 10px; padding: 8px 12px; border-radius: 10px;
-      background: #eff6ff; border-left: 4px solid #1d4ed8;
-      color: #1e3a8a; font-weight: 700; font-size: 15px;
+      margin: 0 0 10px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: #eff6ff;
+      border-left: 4px solid #1d4ed8;
+      color: #1e3a8a;
+      font-weight: 700;
+      font-size: 15px;
     }
     input, select, button {
-      width: 100%; padding: 12px 14px; margin: 7px 0;
-      border-radius: 10px; border: 1px solid #cbd5e1; font-size: 16px;
+      width: 100%;
+      padding: 12px 14px;
+      margin: 7px 0;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      font-size: 16px;
     }
-    button {
-      background: linear-gradient(135deg, #2563eb, #1d4ed8);
-      color: #fff; border: none; font-weight: 700; cursor: pointer;
-    }
+    button { background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff; border: none; font-weight: 700; cursor: pointer; }
     button:hover { filter: brightness(1.06); }
     .btn-green { background: linear-gradient(135deg, #16a34a, #15803d); }
     .btn-gray { background: #475569; }
@@ -53,18 +65,33 @@
     .badge { background: #eff6ff; color: #1e3a8a; padding: 6px 12px; border-radius: 999px; font-weight: 700; font-size: 14px; }
     .warn-badge { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
     .opt {
-      display: flex; align-items: center; gap: 10px; padding: 12px 14px;
-      margin: 8px 0; border: 1.5px solid #cbd5e1; border-radius: 12px;
-      cursor: pointer; background: #fff; font-size: 15px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      margin: 8px 0;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      cursor: pointer;
+      background: #fff;
+      font-size: 15px;
     }
+    .opt.selected { border-color: #1d4ed8; background: #eff6ff; }
     .opt input { width: auto; margin: 0; }
     .nav { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
     .nav > button { flex: 1; min-width: 110px; }
     .muted { color: #475569; font-size: 14px; }
     .err-msg { color: #b91c1c; font-weight: 700; margin-top: 8px; font-size: 14px; }
-    .resume-box {
-      background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 12px;
-      padding: 12px 14px; margin-bottom: 12px;
+    .resume-box { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; }
+    .receipt-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px dashed #94a3b8;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      word-break: break-all;
     }
   </style>
 </head>
@@ -81,13 +108,11 @@
       </div>
       <p id="formPrompt" class="form-prompt">Odeeffannoo armaan gadii guutaa</p>
       <p id="formDesc" class="muted">Maqaa, kutaa, daree, gosa barnootaa fi password qormaataa (yoo jiraate) galchuun eegali. Yeroo jalqabde fullscreen ta'a; Xumuri (Submit) malee ba'uun hin danda'amu.</p>
-
       <div id="resumeBanner" class="resume-box hidden">
         <b id="resumeTitle">Qormaanni addaan cite jira!</b>
         <p id="resumeText" class="muted" style="margin:4px 0 8px;"></p>
         <button id="resumeBtn" type="button" class="btn-green" onclick="resumeDraftExam()">Draft Irraa Itti Fufi</button>
       </div>
-
       <input type="text" id="stuName" placeholder="Maqaa Guutuu" autocomplete="name">
       <div style="display:flex; gap:10px; flex-wrap:wrap;">
         <input type="text" id="stuGrade" placeholder="Kutaa (Fkn: 10)" style="flex:1; min-width:140px;">
@@ -95,7 +120,7 @@
       </div>
       <select id="stuSubject"></select>
       <input type="password" id="stuPass" placeholder="Password Qormaataa (yoo bulchaan kaa'e)">
-      <button id="startBtn" onclick="startExam()">Qormaata Eegali</button>
+      <button id="startBtn" type="button" onclick="startExam()">Qormaata Eegali</button>
       <p id="statusMsg" class="muted"></p>
       <p id="lockMsg" class="err-msg"></p>
     </div>
@@ -118,6 +143,7 @@
     <div id="resultCard" class="card hidden">
       <h2 id="resultTitle">Bu'aa Qormaataa</h2>
       <p id="resSummary" style="font-size:18px; font-weight:700; color:#1e3a8a;"></p>
+      <div id="resReceipt" class="receipt-box"></div>
       <p id="resultNote" class="muted">Qormaatni kun cufameera. Deebi'ee seenuun hin danda'amu.</p>
     </div>
   </div>
@@ -130,18 +156,19 @@
     const LANG_KEY = 'sts_exam_lang';
     const CHANNEL_NAME = 'sts_exam_sync_v1';
     const MAX_WARNINGS = 3;
-    const AUTO_NEXT_MS = 550;
+    const VIOLATION_COOLDOWN_MS = 2500;
+
     const syncChannel = ('BroadcastChannel' in window) ? new BroadcastChannel(CHANNEL_NAME) : null;
 
     const I18N = {
       om: {
         title: 'Galmee Barataa',
         formPrompt: 'Odeeffannoo armaan gadii guutaa',
-        desc: 'Maqaa, kutaa, daree, gosa barnootaa fi password qormaataa (yoo jiraate) galchuun eegali. Yeroo jalqabde fullscreen ta\'a; Xumuri (Submit) malee ba\'uun hin danda\'amu.',
+        desc: "Maqaa, kutaa, daree, gosa barnootaa fi password qormaataa (yoo jiraate) galchuun eegali. Yeroo jalqabde fullscreen ta'a; Xumuri (Submit) malee ba'uun hin danda'amu.",
         namePh: 'Maqaa Guutuu',
         gradePh: 'Kutaa (Fkn: 10)',
         sectionPh: 'Daree (Fkn: A)',
-        passPh: 'Password Qormaataa (yoo bulchaan kaa\'e)',
+        passPh: "Password Qormaataa (yoo bulchaan kaa'e)",
         startBtn: 'Qormaata Eegali',
         resumeTitle: 'Qormaanni addaan cite jira!',
         resumeBtn: 'Draft Irraa Itti Fufi',
@@ -149,12 +176,12 @@
         nextBtn: 'Itti Aanuu',
         submitBtn: 'Xumuri (Submit)',
         warnPrefix: 'Akeekkachiisa',
-        warnAlert: 'Xumuri (Submit) malee ba\'uun hin danda\'amu!',
+        warnAlert: "Xumuri (Submit) malee ba'uun hin danda'amu!",
         lastQAlert: 'Kun gaaffii dhumaa ti. Xumuri (Submit) tuqi.',
         qPrefix: 'Gaaffii',
         scoreLabel: 'Qabxii',
-        resultTitle: 'Bu\'aa Qormaataa',
-        resultNote: 'Qormaatni kun cufameera. Deebi\'ee seenuun hin danda\'amu.'
+        resultTitle: "Bu'aa Qormaataa",
+        resultNote: "Qormaatni kun cufameera. Deebi'ee seenuun hin danda'amu."
       },
       en: {
         title: 'Student Registration',
@@ -206,14 +233,23 @@
     let answers = {};
     let idx = 0;
     let timerId = null;
-    let autoNextTimer = null;
     let remainingSec = 1800;
     let student = {};
     let selectedSubject = '';
     let currentAttemptKey = '';
     let warnings = 0;
+    let lastViolationAt = 0;
     let isSubmitting = false;
     let examActive = false;
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
 
     function buildAttemptKey(name, grade, section, subject = '') {
       return [name, grade, section, subject]
@@ -222,8 +258,7 @@
     }
 
     function loadAttempts() {
-      try { return JSON.parse(localStorage.getItem(ATTEMPTS_KEY) || '{}'); }
-      catch (_) { return {}; }
+      try { return JSON.parse(localStorage.getItem(ATTEMPTS_KEY) || '{}'); } catch (_) { return {}; }
     }
 
     function saveAttempts(obj) {
@@ -247,9 +282,9 @@
         };
       } catch (_) {
         return {
-          examPass: '', examPassHash: '', lang: 'om', timer: 30, subjects: [],
-          questions: [], questionsBySubject: {}, currentSubject: '',
-          permissions: [], results: []
+          examPass: '', examPassHash: '', lang: 'om', timer: 30,
+          subjects: [], questions: [], questionsBySubject: {},
+          currentSubject: '', permissions: [], results: []
         };
       }
     }
@@ -264,14 +299,11 @@
       const t = I18N[code];
       document.documentElement.lang = code;
       localStorage.setItem(LANG_KEY, code);
-
       document.querySelectorAll('.lang-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.lang === code);
       });
-
       const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = v; };
       const setPh  = (id, v) => { const el = document.getElementById(id); if (el) el.placeholder = v; };
-
       setTxt('formTitle', t.title);
       setTxt('formPrompt', t.formPrompt);
       setTxt('formDesc', t.desc);
@@ -287,7 +319,6 @@
       setTxt('submitBtn', t.submitBtn);
       setTxt('resultTitle', t.resultTitle);
       setTxt('resultNote', t.resultNote);
-
       updateWarningBadge();
       if (examActive && questions.length) renderQ();
     }
@@ -324,12 +355,14 @@
     function populateSubjectsDropdown(store) {
       const sel = document.getElementById('stuSubject');
       if (!sel) return;
-      const subs = store.subjects && store.subjects.length
-        ? store.subjects
-        : Object.keys(store.questionsBySubject || {});
+      const subs = store.subjects && store.subjects.length ? store.subjects : Object.keys(store.questionsBySubject || {});
       const list = subs.length ? subs : ['General'];
       const prev = sel.value || store.currentSubject || list[0];
-      sel.innerHTML = list.map(s => `<option value="${s}" ${s === prev ? 'selected' : ''}>${s}</option>`).join('');
+      sel.innerHTML = list.map(s => {
+        const safe = escapeHtml(s);
+        const selected = s === prev ? 'selected' : '';
+        return `<option value="${safe}" ${selected}>${safe}</option>`;
+      }).join('');
     }
 
     function isSubjectAllowed(store, name, grade, section, subject) {
@@ -414,8 +447,7 @@
     }
 
     function loadDraft() {
-      try { return JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); }
-      catch (_) { return null; }
+      try { return JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); } catch (_) { return null; }
     }
 
     function saveDraft() {
@@ -468,7 +500,7 @@
       const attempts = loadAttempts();
       const att = attempts[draft.attemptKey];
       if (att && att.status === 'submitted') {
-        alert("Qormaatni kun duraan xumurameera.");
+        alert('Qormaatni kun duraan xumurameera.');
         checkDraftBanner();
         return;
       }
@@ -481,7 +513,7 @@
       warnings = draft.warnings || 0;
       questions = await getExamQuestions(selectedSubject);
       if (!questions.length) {
-        alert("Gaaffileen draft sanaaf argamuu hin dandeenye.");
+        alert('Gaaffileen draft sanaaf argamuu hin dandeenye.');
         return;
       }
       idx = Math.min(Math.max(0, idx), questions.length - 1);
@@ -516,12 +548,10 @@
       const lockEl = document.getElementById('lockMsg');
       const btn = document.getElementById('startBtn');
       lockEl.innerText = '';
-
       if (!name || !grade || !section) {
-        alert("Maaloo maqaa, kutaa fi daree guuti.");
+        alert('Maaloo maqaa, kutaa fi daree guuti.');
         return;
       }
-
       btn.disabled = true;
       statusEl.innerText = "Gaaffilee haaraa fe'aa jira...";
       try {
@@ -536,18 +566,17 @@
         questions = await getExamQuestions(selectedSubject);
       } finally {
         btn.disabled = false;
-        statusEl.innerText = "";
+        statusEl.innerText = '';
       }
 
       const store = loadStore();
       const passOk = await verifyExamPass(store, pass);
       if (!passOk) {
-        alert("Password qormaataa dogoggora!");
+        alert('Password qormaataa dogoggora!');
         return;
       }
-
       if (!questions.length) {
-        lockEl.innerText = "Gaaffileen hin argamne! question.json (JSON sirrii) fi GitHub Pages deploy mirkaneessi.";
+        lockEl.innerText = 'Gaaffileen hin argamne! question.json (JSON sirrii) fi GitHub Pages deploy mirkaneessi.';
         alert(lockEl.innerText);
         return;
       }
@@ -563,7 +592,7 @@
 
       const draft = loadDraft();
       if (draft && draft.attemptKey === currentAttemptKey && !existing?.status) {
-        const cont = confirm("Yaalii kee kan duraa argameera. Bakka dhaabde irraa itti fufuu barbaaddaa?");
+        const cont = confirm('Yaalii kee kan duraa argameera. Bakka dhaabde irraa itti fufuu barbaaddaa?');
         if (cont) {
           await resumeDraftExam();
           return;
@@ -576,10 +605,11 @@
       };
       saveAttempts(attempts);
 
-      student = { name, grade, section };
+      student = { name, grade, section, subject: selectedSubject };
       answers = {};
       idx = 0;
       warnings = 0;
+      lastViolationAt = 0;
       isSubmitting = false;
       examActive = true;
       remainingSec = (parseInt(store.timer, 10) || 30) * 60;
@@ -616,34 +646,46 @@
       const letters = ['A', 'B', 'C', 'D'];
       box.innerHTML = letters.map(L => {
         const val = (q.opts && q.opts[L]) ? q.opts[L] : '';
-        const checked = answers[idx] === L ? 'checked' : '';
-        return `<label class="opt"><input type="radio" name="opt" value="${L}" ${checked} onchange="selectAns('${L}')"><b>${L}.</b> ${val}</label>`;
+        const isSel = answers[idx] === L;
+        return `<label class="opt ${isSel ? 'selected' : ''}"><input type="radio" name="opt" value="${L}" ${isSel ? 'checked' : ''} onchange="selectAns('${L}')"><b>${L}.</b> ${escapeHtml(val)}</label>`;
       }).join('');
     }
 
+    // Auto-next haqameera: barataan Next/Itti Aanuu ykn ArrowRight tuqee qofa darba
     function selectAns(L) {
       answers[idx] = L;
+      document.querySelectorAll('#optsBox .opt').forEach(lbl => {
+        const inp = lbl.querySelector('input[name="opt"]');
+        lbl.classList.toggle('selected', Boolean(inp && inp.value === L));
+      });
       saveDraft();
-      clearTimeout(autoNextTimer);
-      if (idx < questions.length - 1) {
-        autoNextTimer = setTimeout(() => { idx++; saveDraft(); renderQ(); }, AUTO_NEXT_MS);
-      }
     }
 
     function prevQ() {
-      clearTimeout(autoNextTimer);
-      if (idx > 0) { idx--; saveDraft(); renderQ(); }
+      if (idx > 0) {
+        idx--;
+        saveDraft();
+        renderQ();
+      }
     }
 
     function nextQ() {
       const t = I18N[getCurrentLang()] || I18N.om;
-      clearTimeout(autoNextTimer);
-      if (idx < questions.length - 1) { idx++; saveDraft(); renderQ(); }
-      else { alert(t.lastQAlert); }
+      if (idx < questions.length - 1) {
+        idx++;
+        saveDraft();
+        renderQ();
+      } else {
+        alert(t.lastQAlert);
+      }
     }
 
     function registerViolation(reason) {
       if (!examActive || isSubmitting) return;
+      const now = Date.now();
+      if (now - lastViolationAt < VIOLATION_COOLDOWN_MS) return;
+      lastViolationAt = now;
+
       const t = I18N[getCurrentLang()] || I18N.om;
       warnings++;
       updateWarningBadge();
@@ -696,7 +738,6 @@
       if (!examActive || isSubmitting) return;
       const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
       if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
-
       const key = e.key.toLowerCase();
       if ((e.ctrlKey || e.metaKey) && ['c', 'x', 'v', 'u', 's', 'p', 'a'].includes(key)) {
         e.preventDefault();
@@ -718,44 +759,71 @@
       }
     });
 
+    function buildReceiptCode(payload) {
+      const raw = `${payload.name}|${payload.grade}${payload.section}|${payload.subject}|${payload.score}/${payload.total}|${payload.submittedAt}`;
+      let hash = 0;
+      for (let i = 0; i < raw.length; i++) {
+        hash = ((hash << 5) - hash) + raw.charCodeAt(i);
+        hash |= 0;
+      }
+      return `STS-${Math.abs(hash).toString(36).toUpperCase()}-${payload.score}of${payload.total}`;
+    }
+
     function submitExam(reason = 'manual') {
       if (isSubmitting) return;
       const t = I18N[getCurrentLang()] || I18N.om;
       isSubmitting = true;
       examActive = false;
       clearInterval(timerId);
-      clearTimeout(autoNextTimer);
 
       let score = 0;
       questions.forEach((q, i) => {
         if (q.ans && answers[i] && answers[i].toUpperCase() === String(q.ans).toUpperCase()) score++;
       });
 
+      const submittedAt = new Date().toISOString();
+      const subj = selectedSubject || student.subject || '';
+      const receipt = buildReceiptCode({
+        name: student.name,
+        grade: student.grade,
+        section: student.section,
+        subject: subj,
+        score,
+        total: questions.length,
+        submittedAt
+      });
+
       const raw = loadStore();
       raw.results.push({
-        name: student.name, grade: student.grade, section: student.section,
-        subject: selectedSubject || raw.currentSubject || '',
-        score, total: questions.length, reason, warnings,
+        name: student.name,
+        grade: student.grade,
+        section: student.section,
+        subject: subj || raw.currentSubject || '',
+        score,
+        total: questions.length,
+        reason,
+        warnings,
+        receipt,
         date: new Date().toLocaleString()
       });
-      raw.questions = [];
-      raw.questionsBySubject = {};
+      // Gaaffilee bankii keessaa HIN haqina — barattoonni itti aanan offline ta'anis ni fayyadamu
       localStorage.setItem(KEY, JSON.stringify(raw));
 
       const attempts = loadAttempts();
       if (currentAttemptKey) {
         attempts[currentAttemptKey] = {
           status: 'submitted',
-          submittedAt: new Date().toISOString(),
+          submittedAt,
           score,
-          total: questions.length
+          total: questions.length,
+          receipt
         };
         saveAttempts(attempts);
       }
       localStorage.removeItem(DRAFT_KEY);
 
       if (syncChannel) {
-        try { syncChannel.postMessage({ type: 'exam_submitted', student, score, total: questions.length }); } catch (_) {}
+        try { syncChannel.postMessage({ type: 'exam_submitted', student, score, total: questions.length, receipt }); } catch (_) {}
       }
       if (document.fullscreenElement && document.exitFullscreen) {
         document.exitFullscreen().catch(() => {});
@@ -763,8 +831,8 @@
 
       document.getElementById('examCard').classList.add('hidden');
       document.getElementById('resultCard').classList.remove('hidden');
-      document.getElementById('resSummary').innerText =
-        `${student.name} (${student.grade}${student.section}) — ${t.scoreLabel}: ${score} / ${questions.length}`;
+      document.getElementById('resSummary').innerText = `${student.name} (${student.grade}${student.section}) — ${t.scoreLabel}: ${score} / ${questions.length}`;
+      document.getElementById('resReceipt').innerText = `Receipt: ${receipt}`;
     }
 
     window.addEventListener('storage', (e) => {
@@ -795,7 +863,6 @@
       applyLanguage(getCurrentLang());
       checkDraftBanner();
       fetchLatestQuestionJson().catch(() => null);
-
       if ('serviceWorker' in navigator) {
         navigator.serviceWorker.addEventListener('message', async (ev) => {
           if (ev.data && ev.data.type === 'REFRESH_QUESTION_JSON') {
