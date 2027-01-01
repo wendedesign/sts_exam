@@ -7,12 +7,7 @@
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#1e3a8a">
   <style>
-    :root {
-      --primary: #2563eb;
-      --primary-dark: #1d4ed8;
-      --border: #cbd5e1;
-      --surface: rgba(255, 255, 255, 0.96);
-    }
+    :root { --primary: #2563eb; --primary-dark: #1d4ed8; --border: #cbd5e1; --surface: rgba(255, 255, 255, 0.96); }
     * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
     body {
       margin: 0; min-height: 100vh; padding: 18px; color: #0f172a;
@@ -20,23 +15,17 @@
     }
     .wrap { max-width: 1280px; margin: auto; }
     .card {
-      background: var(--surface); backdrop-filter: blur(12px);
-      border-radius: 18px; padding: 20px; border: 1px solid rgba(255, 255, 255, 0.65);
-      box-shadow: 0 18px 40px rgba(2, 6, 23, 0.32);
+      background: var(--surface); backdrop-filter: blur(12px); border-radius: 18px; padding: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.65); box-shadow: 0 18px 40px rgba(2, 6, 23, 0.32);
     }
     h2, h3 { margin: 0 0 12px; color: #1e3a8a; }
     label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 2px; }
     input, select, textarea, button {
-      width: 100%; padding: 10px 12px; margin: 5px 0;
-      border-radius: 10px; border: 1px solid var(--border); font-size: 14px;
+      width: 100%; padding: 10px 12px; margin: 5px 0; border-radius: 10px;
+      border: 1px solid var(--border); font-size: 14px;
     }
-    input:focus, select:focus, textarea:focus {
-      outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
-    }
-    button {
-      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
-      color: #fff; border: none; font-weight: 700; cursor: pointer;
-    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15); }
+    button { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: #fff; border: none; font-weight: 700; cursor: pointer; }
     button:hover { filter: brightness(1.06); }
     button:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-green { background: linear-gradient(135deg, #16a34a, #15803d); }
@@ -47,19 +36,10 @@
     .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
     .hidden { display: none !important; }
     .status { font-size: 13px; color: #334155; margin-top: 6px; font-weight: 600; }
-    .badge {
-      display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
-      background: #dbeafe; color: #1e3a8a;
-    }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: #dbeafe; color: #1e3a8a; }
     .badge-ok { background: #dcfce7; color: #166534; }
-    .sec-note {
-      font-size: 12px; color: #92400e; background: #fffbeb; border: 1px solid #fde68a;
-      padding: 8px 12px; border-radius: 10px; margin-top: 8px;
-    }
-    .pub-box {
-      font-size: 12px; color: #0f172a; background: #f0fdf4; border: 1px solid #86efac;
-      padding: 10px 12px; border-radius: 10px; margin-top: 8px;
-    }
+    .sec-note { font-size: 12px; color: #92400e; background: #fffbeb; border: 1px solid #fde68a; padding: 8px 12px; border-radius: 10px; margin-top: 8px; }
+    .pub-box { font-size: 12px; color: #0f172a; background: #f0fdf4; border: 1px solid #86efac; padding: 10px 12px; border-radius: 10px; margin-top: 8px; }
     .chip-list { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; }
     .chip {
       display: inline-flex; align-items: center; gap: 6px; background: #eff6ff; color: #1e3a8a;
@@ -73,7 +53,7 @@
     }
     .check-item input { width: auto; margin: 0; }
     table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
-    th, td { border: 1px solid var(--border); padding: 8px; text-align: left; }
+    th, td { border: 1px solid var(--border); padding: 8px; text-align: left; vertical-align: top; }
     th { background: #eff6ff; color: #1e3a8a; }
     #subjectQList { display: none !important; }
     .qr-box {
@@ -88,12 +68,19 @@
     .token-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-top: 8px; }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
     .toast {
-      position: fixed; right: 18px; bottom: 18px; z-index: 9999;
-      background: #0f172a; color: #fff; padding: 12px 16px; border-radius: 12px;
-      font-size: 13px; font-weight: 700; box-shadow: 0 12px 28px rgba(0,0,0,0.35);
-      opacity: 0; transform: translateY(10px); transition: all .2s ease; pointer-events: none;
+      position: fixed; right: 18px; bottom: 18px; z-index: 9999; background: #0f172a; color: #fff;
+      padding: 12px 16px; border-radius: 12px; font-size: 13px; font-weight: 700;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.35); opacity: 0; transform: translateY(10px);
+      transition: all .2s ease; pointer-events: none;
     }
     .toast.show { opacity: 1; transform: translateY(0); }
+    .review-card {
+      margin-top: 14px; border: 1px solid #bfdbfe; border-radius: 14px;
+      padding: 14px; background: #f8fafc;
+    }
+    .rev-row-ok td:last-child { color: #166534; font-weight: 700; background: #f0fdf4; }
+    .rev-row-bad td:last-child { color: #b91c1c; font-weight: 700; background: #fef2f2; }
+    .rev-row-miss td:last-child { color: #92400e; font-weight: 700; background: #fffbeb; }
     @media (max-width: 1024px) { .admin-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .span-3 { grid-column: 1 / -1; } }
     @media (max-width: 680px) { body { padding: 12px; } .admin-grid { grid-template-columns: 1fr; } .span-1, .span-2, .span-3 { grid-column: 1 / -1; } }
   </style>
@@ -119,7 +106,6 @@
             <span id="pubQBadge" class="badge badge-ok">Maxxanfame: Hin jiru</span>
           </div>
           <div style="display:flex; gap:8px;">
-            <button class="btn-green" style="width:auto; padding:9px 16px; margin:0;" onclick="publishToGitHub(false)">⚡ Maxxansi</button>
             <button class="btn-red" style="width:auto; padding:9px 16px; margin:0;" onclick="logoutAdmin()" id="t_logout">Bahi</button>
           </div>
         </div>
@@ -174,7 +160,7 @@
           <div id="syncStatus" class="status">Haala GitHub: Hin maxxansamne.</div>
           <div id="pubReceiptBox" class="pub-box mono">Ragaa Maxxansaa: Hin maxxanfamne.</div>
           <div class="sec-note">
-            Eegumsa: Seensi password admin <b>wende12</b> (ykn kan jijjiirte) qofaan eegama. Token yeroo danda'ame <b>Session</b> irratti kuusi. Daqiiqaa 15f yoo hin socho'in ofumaan ni cufama.
+            Eegumsa: Seensi password admin <b>wende12</b> (ykn kan jijjiirte) qofaan eegama. Deebii sirrii barataaf hin mul'atu; walbira qabinsi bu'aa admin qofaaf bifa gabateetiin dhihaata.
           </div>
         </div>
 
@@ -240,9 +226,30 @@
           </div>
           <div style="overflow-x:auto;">
             <table id="resTable">
-              <thead><tr><th>Maqaa</th><th>Kutaa/Daree</th><th>Gosa</th><th>Qabxii</th><th>Akeek.</th><th>Receipt</th></tr></thead>
+              <thead><tr><th>Maqaa</th><th>Kutaa/Daree</th><th>Gosa</th><th>Qabxii</th><th>Akeek.</th><th>Receipt</th><th>Ilaali</th></tr></thead>
               <tbody></tbody>
             </table>
+          </div>
+
+          <div id="adminReviewCard" class="review-card hidden">
+            <div class="top">
+              <b id="adminReviewTitle">Walbira Qabinsa Deebii Barataa</b>
+              <button class="btn-slate" style="width:auto; padding:4px 10px; margin:0;" onclick="closeAdminReview()">Cufi</button>
+            </div>
+            <div style="overflow-x:auto;">
+              <table id="adminReviewTable">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Gaaffii</th>
+                    <th>Deebii Barataa</th>
+                    <th>Deebii Sirrii</th>
+                    <th>Haala</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
           </div>
 
           <h3 style="margin-top:16px;">Eeyyama Irra-Deebi'ee Qoramuu (Attempt Lock)</h3>
@@ -258,7 +265,6 @@
   </div>
 
   <div id="toast" class="toast"></div>
-
   <script>
     const KEY = 'offline_exam_bank_v1';
     const ATTEMPTS_KEY = 'sts_exam_attempts_v1';
@@ -270,38 +276,45 @@
     const IDLE_TIMEOUT_MS = 15 * 60 * 1000;
     const MAX_LOGIN_ATTEMPTS = 5;
     const LOCKOUT_MS = 60 * 1000;
-    let idleTimer = null;
-    let failedAttempts = 0;
-    let lockUntil = 0;
-    let cachedSha = null;
+    let idleTimer = null, failedAttempts = 0, lockUntil = 0, cachedSha = null;
 
     const TXT = {
-      om: { loginTitle: "Seensa Admin", loginBtn: "Seeni", panelTitle: "Bulchiinsa Qormaataa", logout: "Bahi", settings: "Qindaa'ina", langLbl: "Qooqa (Language)", examPassLbl: "Password Qormaataa", timerLbl: "Yeroo (Daqiiqaa)", changePass: "Password Admin Jijjiiri", qTitle: "Gaaffilee Galchuu", addQ: "Gaaffilee Olkaa'i", ansTitle: "Deebii Galchuu (Answer Key)", addAns: "Deebii Olkaa'i", clearQ: "Gaaffilee Gosa Kanaa Haqi", resTitle: "Bu'aa Barattootaa", export: "CSV Download Godhi", clearRes: "Bu'aa Haqi" },
-      en: { loginTitle: "Admin Login", loginBtn: "Login", panelTitle: "Exam Admin Panel", logout: "Logout", settings: "Settings", langLbl: "Language", examPassLbl: "Exam Password", timerLbl: "Timer (Minutes)", changePass: "Change Admin Password", qTitle: "Import Questions", addQ: "Save Questions", ansTitle: "Import Answer Key", addAns: "Save Answer Key", clearQ: "Clear Subject Questions", resTitle: "Student Results", export: "Download CSV", clearRes: "Clear Results" },
-      am: { loginTitle: "የአስተዳዳሪ መግቢያ", loginBtn: "ግባ", panelTitle: "የፈተና አስተዳደር", logout: "ውጣ", settings: "ቅንብሮች", langLbl: "ቋንቋ (Language)", examPassLbl: "የፈተና ይለፍ ቃል", timerLbl: "ጊዜ (ደቂቃ)", changePass: "የአስተዳዳሪ ይለፍ ቃል ቀይር", qTitle: "ጥያቄዎች ማስገቢያ", addQ: "ጥያቄዎች አስቀምጥ", ansTitle: "መልስ ማስገቢያ (Answer Key)", addAns: "መልስ አስቀምጥ", clearQ: "የዚህን ትምህርት ጥያቄዎች አጽዳ", resTitle: "የተማሪዎች ውጤት", export: "CSV አውርድ", clearRes: "ውጤት አጽዳ" }
+      om: {
+        loginTitle: "Seensa Admin", loginBtn: "Seeni", panelTitle: "Bulchiinsa Qormaataa", logout: "Bahi",
+        settings: "Qindaa'ina", langLbl: "Qooqa (Language)", examPassLbl: "Password Qormaataa", timerLbl: "Yeroo (Daqiiqaa)",
+        changePass: "Password Admin Jijjiiri", qTitle: "Gaaffilee Galchuu", addQ: "Gaaffilee Olkaa'i",
+        ansTitle: "Deebii Galchuu (Answer Key)", addAns: "Deebii Olkaa'i", clearQ: "Gaaffilee Gosa Kanaa Haqi",
+        resTitle: "Bu'aa Barattootaa", export: "CSV Download Godhi", clearRes: "Bu'aa Haqi"
+      },
+      en: {
+        loginTitle: "Admin Login", loginBtn: "Login", panelTitle: "Exam Admin Panel", logout: "Logout",
+        settings: "Settings", langLbl: "Language", examPassLbl: "Exam Password", timerLbl: "Timer (Minutes)",
+        changePass: "Change Admin Password", qTitle: "Import Questions", addQ: "Save Questions",
+        ansTitle: "Import Answer Key", addAns: "Save Answer Key", clearQ: "Clear Subject Questions",
+        resTitle: "Student Results", export: "Download CSV", clearRes: "Clear Results"
+      },
+      am: {
+        loginTitle: "የአስተዳዳሪ መግቢያ", loginBtn: "ግባ", panelTitle: "የፈተና አስተዳደር", logout: "ውጣ",
+        settings: "ቅንብሮች", langLbl: "ቋንቋ (Language)", examPassLbl: "የፈተና ይለፍ ቃል", timerLbl: "ጊዜ (ደቂቃ)",
+        changePass: "የአስተዳዳሪ ይለፍ ቃል ቀይር", qTitle: "ጥያቄዎች ማስገቢያ", addQ: "ጥያቄዎች አስቀምጥ",
+        ansTitle: "መልስ ማስገቢያ (Answer Key)", addAns: "መልስ አስቀምጥ", clearQ: "የዚህን ትምህርት ጥያቄዎች አጽዳ",
+        resTitle: "የተማሪዎች ውጤት", export: "CSV አውርድ", clearRes: "ውጤት አጽዳ"
+      }
     };
 
     function showToast(msg) {
       const el = document.getElementById('toast');
       if (!el) return;
-      el.textContent = msg;
-      el.classList.add('show');
-      clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => el.classList.remove('show'), 2800);
+      el.textContent = msg; el.classList.add('show');
+      clearTimeout(showToast._t); showToast._t = setTimeout(() => el.classList.remove('show'), 2800);
     }
-
     function fastFallbackHash(str) {
       let h = 2166136261 >>> 0;
-      for (let i = 0; i < str.length; i++) {
-        h ^= str.charCodeAt(i);
-        h = Math.imul(h, 16777619);
-      }
+      for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
       return 'fnv1a_' + (h >>> 0).toString(16).padStart(8, '0');
     }
-
     async function sha256Hex(text) {
-      const clean = String(text || '').trim();
-      if (!clean) return '';
+      const clean = String(text || '').trim(); if (!clean) return '';
       try {
         if (window.crypto && crypto.subtle) {
           const buf = new TextEncoder().encode(clean);
@@ -311,45 +324,39 @@
       } catch (_) {}
       return fastFallbackHash(clean);
     }
-
     function resetIdleTimer() {
       clearTimeout(idleTimer);
       if (document.getElementById('panel').classList.contains('hidden')) return;
-      idleTimer = setTimeout(() => {
-        alert('Yeroo dheeraaf waan hin sochooneef session cufameera.');
-        logoutAdmin(true);
-      }, IDLE_TIMEOUT_MS);
+      idleTimer = setTimeout(() => { alert('Yeroo dheeraaf waan hin sochooneef session cufameera.'); logoutAdmin(true); }, IDLE_TIMEOUT_MS);
     }
     ['click', 'keydown', 'mousemove', 'touchstart'].forEach(ev => document.addEventListener(ev, resetIdleTimer, { passive: true }));
 
     function verifyBackgroundImage() {
       const probe = new Image();
-      probe.onload = () => {
-        document.body.style.backgroundImage = "linear-gradient(135deg, rgba(15, 23, 42, 0.78), rgba(29, 78, 216, 0.62), rgba(14, 165, 233, 0.55)), url('./image.jpg')";
-      };
+      probe.onload = () => { document.body.style.backgroundImage = "linear-gradient(135deg, rgba(15, 23, 42, 0.78), rgba(29, 78, 216, 0.62), rgba(14, 165, 233, 0.55)), url('./image.jpg')"; };
       probe.src = './image.jpg?t=' + Date.now();
     }
-
     function renderExamQr() {
       const examUrl = new URL('exam.html', window.location.href).href;
-      const img = document.getElementById('examQrImg');
-      const txt = document.getElementById('examQrUrl');
+      const img = document.getElementById('examQrImg'); const txt = document.getElementById('examQrUrl');
       if (img) img.src = 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=' + encodeURIComponent(examUrl);
       if (txt) txt.textContent = examUrl;
     }
-
-    function escapeHtml(s) {
-      return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    }
-
+    function escapeHtml(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
     function setSwStatus(msg) { const el = document.getElementById('swStatus'); if (el) el.innerText = msg; }
     async function initServiceWorker() {
       if (!('serviceWorker' in navigator)) { setSwStatus('Offline Cache (sw.js): Hin deeggaramu.'); return; }
-      try {
-        const reg = await navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' });
-        await reg.update().catch(() => {});
-        setSwStatus('Offline Cache (sw.js): Hojjechaa jira.');
-      } catch (_) { setSwStatus('Offline Cache (sw.js): Hin galmoofne.'); }
+      try { const reg = await navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }); await reg.update().catch(() => {}); setSwStatus('Offline Cache (sw.js): Hojjechaa jira.'); }
+      catch (_) { setSwStatus('Offline Cache (sw.js): Hin galmoofne.'); }
+    }
+
+    function normalizeOptKey(raw) {
+      const ch = String(raw || '').trim().toUpperCase();
+      return ({ '1': 'A', '2': 'B', '3': 'C', '4': 'D' }[ch] || ch);
+    }
+    function safeOpt(raw) {
+      const k = normalizeOptKey(raw || '');
+      return ['A', 'B', 'C', 'D'].includes(k) ? k : '';
     }
 
     function normalizeStore(d) {
@@ -361,48 +368,30 @@
       const currentSubject = subjects.includes(src.currentSubject) ? src.currentSubject : subjects[0];
       const lang = TXT[src.lang] ? src.lang : (localStorage.getItem(LANG_KEY) || 'om');
       return {
-        adminPassHash: src.adminPassHash || '',
-        adminPass: src.adminPass || '',
-        lang,
-        examPass: src.examPass || '',
-        examPassHash: src.examPassHash || '',
+        adminPassHash: src.adminPassHash || '', adminPass: src.adminPass || '', lang,
+        examPass: src.examPass || '', examPassHash: src.examPassHash || '',
         timer: Number(src.timer) > 0 ? Number(src.timer) : 30,
-        subjects,
-        currentSubject,
-        questionsBySubject,
+        subjects, currentSubject, questionsBySubject,
         questions: questionsBySubject[currentSubject] || [],
         permissions: Array.isArray(src.permissions) ? src.permissions : [],
         results: Array.isArray(src.results) ? src.results : []
       };
     }
-
-    function loadStore() {
-      try { return normalizeStore(JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (_) { return normalizeStore({}); }
-    }
-
+    function loadStore() { try { return normalizeStore(JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (_) { return normalizeStore({}); } }
     function saveStore(d, reason = 'update') {
       const norm = normalizeStore(d);
       const payload = { ...norm, questions: norm.questionsBySubject[norm.currentSubject] || [], updatedAt: Date.now() };
       localStorage.setItem(KEY, JSON.stringify(payload));
       localStorage.setItem(LANG_KEY, norm.lang);
-      if (syncChannel) {
-        try { syncChannel.postMessage({ type: 'EXAM_BANK_UPDATED', reason, lang: norm.lang, updatedAt: payload.updatedAt }); } catch (_) {}
-      }
+      if (syncChannel) { try { syncChannel.postMessage({ type: 'EXAM_BANK_UPDATED', reason, lang: norm.lang, updatedAt: payload.updatedAt }); } catch (_) {} }
     }
 
-    function getLastPublish() {
-      try { return JSON.parse(localStorage.getItem(PUB_LOG_KEY) || 'null'); } catch (_) { return null; }
-    }
-
+    function getLastPublish() { try { return JSON.parse(localStorage.getItem(PUB_LOG_KEY) || 'null'); } catch (_) { return null; } }
     function renderPublishBadges() {
       const d = loadStore();
       const localTotal = Object.values(d.questionsBySubject).reduce((s, a) => s + (a?.length || 0), 0);
-      const localBadge = document.getElementById('localQBadge');
-      if (localBadge) localBadge.textContent = `Local: ${localTotal} Qs`;
-
-      const pub = getLastPublish();
-      const pubBadge = document.getElementById('pubQBadge');
-      const box = document.getElementById('pubReceiptBox');
+      const localBadge = document.getElementById('localQBadge'); if (localBadge) localBadge.textContent = `Local: ${localTotal} Qs`;
+      const pub = getLastPublish(); const pubBadge = document.getElementById('pubQBadge'); const box = document.getElementById('pubReceiptBox');
       if (pub && typeof pub.totalQs === 'number') {
         if (pubBadge) pubBadge.textContent = `Maxxanfame: ${pub.totalQs} Qs`;
         if (box) {
@@ -418,75 +407,29 @@
 
     function getStoredToken() { return (sessionStorage.getItem(GH_CFG.tokenKey) || localStorage.getItem(GH_CFG.tokenKey) || '').trim(); }
     function toggleTokenBox() {
-      const box = document.getElementById('ghTokenBox');
-      box.classList.toggle('hidden');
-      if (!box.classList.contains('hidden')) {
-        const inp = document.getElementById('ghTokenInput');
-        inp.value = getStoredToken();
-        inp.focus();
-      }
+      const box = document.getElementById('ghTokenBox'); box.classList.toggle('hidden');
+      if (!box.classList.contains('hidden')) { const inp = document.getElementById('ghTokenInput'); inp.value = getStoredToken(); inp.focus(); }
     }
-    function saveTokenSession() {
-      const t = (document.getElementById('ghTokenInput').value || '').trim();
-      if (!t) return alert('Token GitHub galchi.');
-      sessionStorage.setItem(GH_CFG.tokenKey, t);
-      localStorage.removeItem(GH_CFG.tokenKey);
-      document.getElementById('ghTokenBox').classList.add('hidden');
-      setSyncStatus('Haala GitHub: Token session irratti kuufameera.');
-      showToast('Token kuufameera');
-    }
-    function saveTokenLocal() {
-      const t = (document.getElementById('ghTokenInput').value || '').trim();
-      if (!t) return alert('Token GitHub galchi.');
-      localStorage.setItem(GH_CFG.tokenKey, t);
-      sessionStorage.removeItem(GH_CFG.tokenKey);
-      document.getElementById('ghTokenBox').classList.add('hidden');
-      setSyncStatus('Haala GitHub: Token PC dhuunfaa irratti kuufameera.');
-      showToast('Token kuufameera');
-    }
-    function clearSavedToken() {
-      sessionStorage.removeItem(GH_CFG.tokenKey);
-      localStorage.removeItem(GH_CFG.tokenKey);
-      cachedSha = null;
-      document.getElementById('ghTokenInput').value = '';
-      setSyncStatus('Haala GitHub: Token haqameera.');
-    }
+    function saveTokenSession() { const t = (document.getElementById('ghTokenInput').value || '').trim(); if (!t) return alert('Token GitHub galchi.'); sessionStorage.setItem(GH_CFG.tokenKey, t); localStorage.removeItem(GH_CFG.tokenKey); document.getElementById('ghTokenBox').classList.add('hidden'); setSyncStatus('Haala GitHub: Token session irratti kuufameera.'); showToast('Token kuufameera'); }
+    function saveTokenLocal() { const t = (document.getElementById('ghTokenInput').value || '').trim(); if (!t) return alert('Token GitHub galchi.'); localStorage.setItem(GH_CFG.tokenKey, t); sessionStorage.removeItem(GH_CFG.tokenKey); document.getElementById('ghTokenBox').classList.add('hidden'); setSyncStatus('Haala GitHub: Token PC dhuunfaa irratti kuufameera.'); showToast('Token kuufameera'); }
+    function clearSavedToken() { sessionStorage.removeItem(GH_CFG.tokenKey); localStorage.removeItem(GH_CFG.tokenKey); cachedSha = null; document.getElementById('ghTokenInput').value = ''; setSyncStatus('Haala GitHub: Token haqameera.'); }
     function logoutAdmin(skipPrompt = false) {
-      document.getElementById('loginPass').value = '';
-      sessionStorage.removeItem(GH_CFG.tokenKey);
-      if (!skipPrompt && localStorage.getItem(GH_CFG.tokenKey) && confirm('Token local irratti kuufamees haquu barbaaddaa?')) {
-        localStorage.removeItem(GH_CFG.tokenKey);
-      }
+      document.getElementById('loginPass').value = ''; sessionStorage.removeItem(GH_CFG.tokenKey);
+      if (!skipPrompt && localStorage.getItem(GH_CFG.tokenKey) && confirm('Token local irratti kuufamees haquu barbaaddaa?')) localStorage.removeItem(GH_CFG.tokenKey);
       location.reload();
     }
 
-    function toBase64Utf8(str) {
-      const bytes = new TextEncoder().encode(str);
-      let bin = '';
-      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-      return btoa(bin);
-    }
-
-    function fromBase64Utf8(b64) {
-      const bin = atob(String(b64 || '').replace(/\n/g, ''));
-      const bytes = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      return new TextDecoder().decode(bytes);
-    }
+    function toBase64Utf8(str) { const bytes = new TextEncoder().encode(str); let bin = ''; for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]); return btoa(bin); }
+    function fromBase64Utf8(b64) { const bin = atob(String(b64 || '').replace(/\n/g, '')); const bytes = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i); return new TextDecoder().decode(bytes); }
 
     async function buildPublishPayload(d) {
       const norm = normalizeStore(d);
       const examPassHash = norm.examPass ? await sha256Hex(norm.examPass) : (norm.examPassHash || '');
       return {
-        version: Date.now(),
-        updatedAt: new Date().toISOString(),
-        lang: norm.lang,
-        examPassHash,
-        timer: norm.timer,
-        subjects: norm.subjects,
-        currentSubject: norm.currentSubject,
-        questionsBySubject: norm.questionsBySubject,
-        permissions: norm.permissions,
+        version: Date.now(), updatedAt: new Date().toISOString(), lang: norm.lang, examPassHash, timer: norm.timer,
+        allowStudentReview: false,
+        subjects: norm.subjects, currentSubject: norm.currentSubject,
+        questionsBySubject: norm.questionsBySubject, permissions: norm.permissions,
         questions: norm.questionsBySubject[norm.currentSubject] || []
       };
     }
@@ -494,44 +437,30 @@
     async function exportQuestionJson() {
       const payload = await buildPublishPayload(loadStore());
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url; a.download = 'question.json'; a.click();
-      URL.revokeObjectURL(url);
+      const url = URL.createObjectURL(blob); const a = document.createElement('a');
+      a.href = url; a.download = 'question.json'; a.click(); URL.revokeObjectURL(url);
       showToast('question.json buufameera');
     }
-
     function setSyncStatus(msg) { const el = document.getElementById('syncStatus'); if (el) el.innerText = msg; }
 
     async function publishToGitHub(silent = false) {
-      const btn = document.getElementById('publishBtn');
-      const token = getStoredToken();
+      const btn = document.getElementById('publishBtn'); const token = getStoredToken();
       if (!token) { setSyncStatus('Haala GitHub: Token hin galle!'); toggleTokenBox(); return; }
-      if (btn) btn.disabled = true;
-      setSyncStatus('Haala GitHub: Saffisaan maxxansaa jira...');
+      if (btn) btn.disabled = true; setSyncStatus('Haala GitHub: Saffisaan maxxansaa jira...');
       try {
         const payload = await buildPublishPayload(loadStore());
-        const bySubject = {};
-        let totalQs = 0;
-        payload.subjects.forEach(s => {
-          const c = (payload.questionsBySubject[s] || []).length;
-          bySubject[s] = c;
-          totalQs += c;
-        });
-
+        const bySubject = {}; let totalQs = 0;
+        payload.subjects.forEach(s => { const c = (payload.questionsBySubject[s] || []).length; bySubject[s] = c; totalQs += c; });
         const apiUrl = `https://api.github.com/repos/${GH_CFG.owner}/${GH_CFG.repo}/contents/${GH_CFG.path}`;
         const headers = { 'Authorization': `Bearer ${token}`, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json' };
-
         if (!cachedSha) {
           const getRes = await fetch(`${apiUrl}?ref=${GH_CFG.branch}&t=${Date.now()}`, { headers, cache: 'no-store' });
           if (getRes.ok) cachedSha = (await getRes.json()).sha;
           else if (getRes.status === 401 || getRes.status === 403) { clearSavedToken(); throw new Error('Token GitHub dogoggora ykn eeyyama hin qabu.'); }
           else if (getRes.status !== 404) throw new Error(`GET ${getRes.status}`);
         }
-
         const body = { message: `Publish question.json (${payload.lang}, ${totalQs} Qs)`, content: toBase64Utf8(JSON.stringify(payload, null, 2)), branch: GH_CFG.branch };
         if (cachedSha) body.sha = cachedSha;
-
         let putRes = await fetch(apiUrl, { method: 'PUT', headers, body: JSON.stringify(body) });
         if (putRes.status === 409 || putRes.status === 422) {
           const fresh = await fetch(`${apiUrl}?ref=${GH_CFG.branch}&t=${Date.now()}`, { headers, cache: 'no-store' });
@@ -539,251 +468,198 @@
           if (cachedSha) body.sha = cachedSha; else delete body.sha;
           putRes = await fetch(apiUrl, { method: 'PUT', headers, body: JSON.stringify(body) });
         }
-
-        if (!putRes.ok) {
-          let detail = `${putRes.status}`;
-          try { const j = await putRes.json(); if (j && j.message) detail += `: ${j.message}`; } catch (_) {}
-          throw new Error(detail);
-        }
-
+        if (!putRes.ok) { let detail = `${putRes.status}`; try { const j = await putRes.json(); if (j && j.message) detail += `: ${j.message}`; } catch (_) {} throw new Error(detail); }
         const putData = await putRes.json().catch(() => ({}));
         const newSha = putData?.commit?.sha || putData?.content?.sha || cachedSha || '';
         if (putData?.content?.sha) cachedSha = putData.content.sha;
-
         const timeStr = new Date().toLocaleTimeString();
         localStorage.setItem(PUB_LOG_KEY, JSON.stringify({ totalQs, bySubject, sha: newSha, timeStr, version: payload.version }));
         renderPublishBadges();
-
         setSyncStatus(`Haala GitHub: Maxxanfameera! (${totalQs} gaaffii, ${timeStr})`);
         showToast(`Maxxanfameera: ${totalQs} Qs`);
-        if (syncChannel) {
-          try {
-            syncChannel.postMessage({ type: 'LANG_CHANGED', lang: payload.lang });
-            syncChannel.postMessage({ type: 'GITHUB_PUBLISHED', version: payload.version, totalQs });
-          } catch (_) {}
-        }
+        if (syncChannel) { try { syncChannel.postMessage({ type: 'LANG_CHANGED', lang: payload.lang }); syncChannel.postMessage({ type: 'GITHUB_PUBLISHED', version: payload.version, totalQs }); } catch (_) {} }
         if (!silent) alert(`Gaaffileen ${totalQs} gara question.json ergamaniiru!`);
       } catch (err) {
-        cachedSha = null;
-        setSyncStatus(`Haala GitHub: DOGOGGORA - ${err.message}`);
+        cachedSha = null; setSyncStatus(`Haala GitHub: DOGOGGORA - ${err.message}`);
         if (!silent) alert(`Gara barataatti erguun kufe: ${err.message}`);
-      } finally {
-        if (btn) btn.disabled = false;
-      }
+      } finally { if (btn) btn.disabled = false; }
     }
 
     async function verifyGitHubPublished() {
       setSyncStatus('Haala GitHub: question.json irraa baay’ina mirkaneessaa jira...');
       try {
-        const token = getStoredToken();
-        const headers = { 'Accept': 'application/vnd.github+json' };
+        const token = getStoredToken(); const headers = { 'Accept': 'application/vnd.github+json' };
         if (token) headers.Authorization = `Bearer ${token}`;
         const apiUrl = `https://api.github.com/repos/${GH_CFG.owner}/${GH_CFG.repo}/contents/${GH_CFG.path}?ref=${GH_CFG.branch}&t=${Date.now()}`;
         const res = await fetch(apiUrl, { headers, cache: 'no-store' });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-        cachedSha = data.sha || cachedSha;
+        const data = await res.json(); cachedSha = data.sha || cachedSha;
         const json = JSON.parse(fromBase64Utf8(data.content || ''));
-        const qbs = json.questionsBySubject || {};
-        const bySubject = {};
-        let totalQs = 0;
-        Object.keys(qbs).forEach(k => {
-          const c = Array.isArray(qbs[k]) ? qbs[k].length : 0;
-          bySubject[k] = c;
-          totalQs += c;
-        });
+        const qbs = json.questionsBySubject || {}; const bySubject = {}; let totalQs = 0;
+        Object.keys(qbs).forEach(k => { const c = Array.isArray(qbs[k]) ? qbs[k].length : 0; bySubject[k] = c; totalQs += c; });
         const timeStr = new Date().toLocaleTimeString();
         localStorage.setItem(PUB_LOG_KEY, JSON.stringify({ totalQs, bySubject, sha: data.sha || '', timeStr, version: json.version || 0 }));
         renderPublishBadges();
         setSyncStatus(`Mirkanaa'e: GitHub question.json keessa gaaffii ${totalQs} jira.`);
         showToast(`GitHub: ${totalQs} Qs mirkanaa'e`);
-      } catch (err) {
-        setSyncStatus(`Mirkaneessuun kufe: ${err.message}`);
-      }
+      } catch (err) { setSyncStatus(`Mirkaneessuun kufe: ${err.message}`); }
     }
 
     function applyLang(lang) {
-      const code = TXT[lang] ? lang : 'om';
-      const t = TXT[code];
-      document.documentElement.lang = code;
-      localStorage.setItem(LANG_KEY, code);
+      const code = TXT[lang] ? lang : 'om'; const t = TXT[code];
+      document.documentElement.lang = code; localStorage.setItem(LANG_KEY, code);
       Object.keys(t).forEach(k => { const el = document.getElementById('t_' + k); if (el) el.innerText = t[k]; });
     }
 
     async function login() {
-      const statusEl = document.getElementById('loginStatus');
-      const now = Date.now();
-      if (now < lockUntil) {
-        const sec = Math.ceil((lockUntil - now) / 1000);
-        statusEl.innerText = `Yaalii baay'ateera. Sekondii ${sec} eegi.`;
-        return;
-      }
+      const statusEl = document.getElementById('loginStatus'); const now = Date.now();
+      if (now < lockUntil) { statusEl.innerText = `Yaalii baay'ateera. Sekondii ${Math.ceil((lockUntil - now) / 1000)} eegi.`; return; }
       const entered = (document.getElementById('loginPass').value || '').trim();
-      const store = loadStore();
-      const enteredHash = await sha256Hex(entered);
-      const bootstrapHash = await sha256Hex('wende12');
-
-      let ok = false;
-      if (store.adminPassHash) ok = enteredHash === store.adminPassHash;
-      else if (store.adminPass) ok = entered === store.adminPass;
-      else ok = enteredHash === bootstrapHash;
-
+      const store = loadStore(); const enteredHash = await sha256Hex(entered); const bootstrapHash = await sha256Hex('wende12');
+      let ok = store.adminPassHash ? enteredHash === store.adminPassHash : (store.adminPass ? entered === store.adminPass : enteredHash === bootstrapHash);
       if (ok) {
         failedAttempts = 0;
-        if (!store.adminPassHash) {
-          store.adminPassHash = enteredHash;
-          store.adminPass = '';
-          saveStore(store, 'admin_hash_init');
-        }
-        document.getElementById('loginCard').classList.add('hidden');
-        document.getElementById('panel').classList.remove('hidden');
-        verifyBackgroundImage();
-        renderExamQr();
-        initServiceWorker();
-        resetIdleTimer();
-        render();
-        showToast('Baga nagaan dhuftan!');
+        if (!store.adminPassHash) { store.adminPassHash = enteredHash; store.adminPass = ''; saveStore(store, 'admin_hash_init'); }
+        document.getElementById('loginCard').classList.add('hidden'); document.getElementById('panel').classList.remove('hidden');
+        verifyBackgroundImage(); renderExamQr(); initServiceWorker(); resetIdleTimer(); render(); showToast('Baga nagaan dhuftan!');
       } else {
         failedAttempts++;
-        if (failedAttempts >= MAX_LOGIN_ATTEMPTS) {
-          lockUntil = Date.now() + LOCKOUT_MS;
-          failedAttempts = 0;
-          statusEl.innerText = 'Yaalii 5 kufeera. Sekondii 60f cufameera.';
-        } else {
-          statusEl.innerText = `Password dogoggora! (${failedAttempts}/${MAX_LOGIN_ATTEMPTS})`;
-        }
+        if (failedAttempts >= MAX_LOGIN_ATTEMPTS) { lockUntil = Date.now() + LOCKOUT_MS; failedAttempts = 0; statusEl.innerText = 'Yaalii 5 kufeera. Sekondii 60f cufameera.'; }
+        else statusEl.innerText = `Password dogoggora! (${failedAttempts}/${MAX_LOGIN_ATTEMPTS})`;
       }
     }
 
     async function changeAdminPass() {
       const p = document.getElementById('newAdminPass').value.trim();
       if (p.length < 6) return alert("Nageenyaaf password qubee 6 ol haa ta'u.");
-      const d = loadStore();
-      d.adminPassHash = await sha256Hex(p);
-      d.adminPass = '';
-      saveStore(d, 'admin_pass');
-      document.getElementById('newAdminPass').value = '';
-      alert("Password Admin hash ta'ee jijjiirameera.");
+      const d = loadStore(); d.adminPassHash = await sha256Hex(p); d.adminPass = ''; saveStore(d, 'admin_pass');
+      document.getElementById('newAdminPass').value = ''; alert("Password Admin hash ta'ee jijjiirameera.");
     }
-
     async function saveCfg() {
-      const d = loadStore();
-      d.lang = document.getElementById('lang').value;
-      d.examPass = document.getElementById('examPass').value.trim();
-      d.examPassHash = d.examPass ? await sha256Hex(d.examPass) : '';
-      d.timer = parseInt(document.getElementById('timer').value, 10) || 30;
-      saveStore(d, 'config');
-      applyLang(d.lang);
-      showToast('Qindaa’inni kuufameera');
+      const d = loadStore(); d.lang = document.getElementById('lang').value; d.examPass = document.getElementById('examPass').value.trim();
+      d.examPassHash = d.examPass ? await sha256Hex(d.examPass) : ''; d.timer = parseInt(document.getElementById('timer').value, 10) || 30;
+      saveStore(d, 'config'); applyLang(d.lang); showToast('Qindaa’inni kuufameera');
     }
-
     function addSubject() {
-      const input = document.getElementById('newSubjectName');
-      const name = (input.value || '').trim();
+      const input = document.getElementById('newSubjectName'); const name = (input.value || '').trim();
       if (!name) return alert('Maqaa gosa barnootaa galchi.');
       const d = loadStore();
       if (d.subjects.some(s => s.toLowerCase() === name.toLowerCase())) return alert('Gosti barnootaa kun duraan jira.');
-      d.subjects.push(name);
-      d.questionsBySubject[name] = [];
-      d.currentSubject = name;
-      saveStore(d, 'subject_added');
-      input.value = '';
-      render();
-      showToast(`"${name}" dabalameera`);
+      d.subjects.push(name); d.questionsBySubject[name] = []; d.currentSubject = name;
+      saveStore(d, 'subject_added'); input.value = ''; render(); showToast(`"${name}" dabalameera`);
     }
-
     function removeSubject(name) {
-      const d = loadStore();
-      if (d.subjects.length <= 1) return alert('Gosti barnootaa yoo xiqqaate tokko hafuu qaba.');
+      const d = loadStore(); if (d.subjects.length <= 1) return alert('Gosti barnootaa yoo xiqqaate tokko hafuu qaba.');
       if (!confirm(`Gosa barnootaa "${name}" fi gaaffilee isaa haquu?`)) return;
-      d.subjects = d.subjects.filter(s => s !== name);
-      delete d.questionsBySubject[name];
+      d.subjects = d.subjects.filter(s => s !== name); delete d.questionsBySubject[name];
       if (d.currentSubject === name) d.currentSubject = d.subjects[0];
-      saveStore(d, 'subject_removed');
-      render();
+      saveStore(d, 'subject_removed'); render();
     }
-
-    function onSubjectChange() {
-      const d = loadStore();
-      d.currentSubject = document.getElementById('qSubjectSelect').value;
-      saveStore(d, 'subject_switched');
-      renderSubjectMeta(d);
-    }
-
+    function onSubjectChange() { const d = loadStore(); d.currentSubject = document.getElementById('qSubjectSelect').value; saveStore(d, 'subject_switched'); renderSubjectMeta(d); }
     function renderSubjectMeta(d) {
-      const sub = d.currentSubject;
-      const qs = d.questionsBySubject[sub] || [];
+      const sub = d.currentSubject; const qs = d.questionsBySubject[sub] || [];
       document.getElementById('qCount').innerText = `Gaaffilee (${sub}): ${qs.length}`;
-      document.getElementById('subjectQList').innerHTML = '';
-      renderPublishBadges();
+      document.getElementById('subjectQList').innerHTML = ''; renderPublishBadges();
     }
-
     function clearQ() {
-      const d = loadStore();
-      const sub = document.getElementById('qSubjectSelect').value || d.currentSubject;
+      const d = loadStore(); const sub = document.getElementById('qSubjectSelect').value || d.currentSubject;
       if (!confirm(`Gaaffilee gosa barnootaa "${sub}" hundaa haquu?`)) return;
-      d.questionsBySubject[sub] = [];
-      saveStore(d, 'questions_cleared');
-      render();
+      d.questionsBySubject[sub] = []; saveStore(d, 'questions_cleared'); render();
     }
-
     function loadAttempts() { try { return JSON.parse(localStorage.getItem(ATTEMPTS_KEY) || '{}'); } catch (_) { return {}; } }
     function resetAttempt(key) {
-      const attempts = loadAttempts();
-      delete attempts[key];
-      localStorage.setItem(ATTEMPTS_KEY, JSON.stringify(attempts));
+      const attempts = loadAttempts(); delete attempts[key]; localStorage.setItem(ATTEMPTS_KEY, JSON.stringify(attempts));
       if (syncChannel) { try { syncChannel.postMessage({ type: 'ATTEMPT_RESET', key }); } catch (_) {} }
       renderAttempts();
     }
-
     function renderAttempts() {
-      const attempts = loadAttempts();
-      const keys = Object.keys(attempts);
-      const tbody = document.querySelector('#attemptTable tbody');
+      const attempts = loadAttempts(); const keys = Object.keys(attempts); const tbody = document.querySelector('#attemptTable tbody');
       if (!tbody) return;
       if (!keys.length) { tbody.innerHTML = '<tr><td colspan="3">Lock hin jiru</td></tr>'; return; }
       tbody.innerHTML = keys.map((k, idx) => `<tr><td>${escapeHtml(k)}</td><td>${escapeHtml(attempts[k]?.status || 'locked')}</td><td><button class="btn-slate" style="width:auto; padding:4px 8px; margin:0;" data-reset-idx="${idx}">Fur</button></td></tr>`).join('');
-      tbody.querySelectorAll('[data-reset-idx]').forEach(b => {
-        const key = keys[Number(b.dataset.resetIdx)];
-        if (key !== undefined) b.addEventListener('click', () => resetAttempt(key));
-      });
+      tbody.querySelectorAll('[data-reset-idx]').forEach(b => { const key = keys[Number(b.dataset.resetIdx)]; if (key !== undefined) b.addEventListener('click', () => resetAttempt(key)); });
     }
-
     function importReceiptResult() {
       const rawCode = (document.getElementById('receiptInput').value || '').trim().toUpperCase();
       const m = rawCode.match(/^STS-[A-Z0-9]+-(\d+)of(\d+)$/);
       if (!m) return alert('Receipt sirrii galchi (Fkn: STS-ABC123-18of20).');
-      const score = Number(m[1]);
-      const total = Number(m[2]);
-      const d = loadStore();
+      const score = Number(m[1]), total = Number(m[2]); const d = loadStore();
       if (d.results.some(r => String(r.receipt || '').toUpperCase() === rawCode)) return alert("Receipt kun duraan galmaa'eera.");
-      const name = prompt('Maqaa barataa:') || 'Barataa';
-      const grade = prompt('Kutaa:') || '';
-      const section = prompt('Daree:') || '';
-      d.results.push({ name: name.trim(), grade: grade.trim(), section: section.trim(), subject: d.currentSubject || 'General', score, total, reason: 'receipt_import', warnings: 0, receipt: rawCode, date: new Date().toLocaleString() });
-      saveStore(d, 'receipt_imported');
-      document.getElementById('receiptInput').value = '';
-      render();
+      const name = prompt('Maqaa barataa:') || 'Barataa', grade = prompt('Kutaa:') || '', section = prompt('Daree:') || '';
+      d.results.push({ name: name.trim(), grade: grade.trim(), section: section.trim(), subject: d.currentSubject || 'General', score, total, reason: 'receipt_import', warnings: 0, receipt: rawCode, date: new Date().toLocaleString(), review: [] });
+      saveStore(d, 'receipt_imported'); document.getElementById('receiptInput').value = ''; render();
     }
+
+    function buildVerifiedReviewTableRows(record, store) {
+      const sub = record.subject || store.currentSubject;
+      const bankQs = Array.isArray(store.questionsBySubject?.[sub]) ? store.questionsBySubject[sub] : [];
+      const rawReview = Array.isArray(record.review) ? record.review : [];
+      if (rawReview.length) {
+        return rawReview.map((it, i) => {
+          const studentAns = safeOpt(it.studentAns);
+          const bankAns = safeOpt(bankQs[i]?.ans);
+          const recAns = safeOpt(it.correctAns);
+          const correctAns = bankAns || recAns;
+          const hasKey = Boolean(correctAns);
+          const isCorrect = hasKey ? (studentAns === correctAns) : null;
+          return { num: i + 1, q: String(it.q || bankQs[i]?.q || ''), studentAns, correctAns, hasKey, isCorrect };
+        });
+      }
+      return bankQs.map((q, i) => ({
+        num: i + 1, q: String(q.q || ''), studentAns: '', correctAns: safeOpt(q.ans), hasKey: Boolean(safeOpt(q.ans)), isCorrect: null
+      }));
+    }
+
+    function openAdminReview(index) {
+      const d = loadStore();
+      const r = d.results[index];
+      if (!r) return;
+      const rows = buildVerifiedReviewTableRows(r, d);
+      const card = document.getElementById('adminReviewCard');
+      const title = document.getElementById('adminReviewTitle');
+      const tbody = document.querySelector('#adminReviewTable tbody');
+      title.innerText = `Walbira Qabinsa: ${r.name} (${r.grade}${r.section}) — ${r.score}/${r.total}`;
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="5">Deebiin barataa kanaaf hin kuufamne.</td></tr>';
+      } else {
+        tbody.innerHTML = rows.map(row => {
+          const cls = !row.hasKey ? 'rev-row-miss' : (row.isCorrect ? 'rev-row-ok' : 'rev-row-bad');
+          const statusTxt = !row.hasKey ? 'Deebii hin galmoofne' : (row.isCorrect ? 'Sirrii' : 'Dogoggora');
+          return `
+            <tr class="${cls}">
+              <td>${row.num}</td>
+              <td>${escapeHtml(row.q)}</td>
+              <td><b>${escapeHtml(row.studentAns || '-')}</b></td>
+              <td><b>${escapeHtml(row.correctAns || '-')}</b></td>
+              <td>${statusTxt}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+      card.classList.remove('hidden');
+      card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+    function closeAdminReview() { document.getElementById('adminReviewCard').classList.add('hidden'); }
 
     function render() {
       const d = loadStore();
-      document.getElementById('lang').value = d.lang;
-      document.getElementById('examPass').value = d.examPass;
-      document.getElementById('timer').value = d.timer;
+      document.getElementById('lang').value = d.lang; document.getElementById('examPass').value = d.examPass; document.getElementById('timer').value = d.timer;
       applyLang(d.lang);
       const chips = document.getElementById('subjectChips');
       chips.innerHTML = d.subjects.map((sub, i) => `<span class="chip">${escapeHtml(sub)} (${(d.questionsBySubject[sub] || []).length}) <button data-rm-idx="${i}">×</button></span>`).join('');
-      chips.querySelectorAll('[data-rm-idx]').forEach(b => {
-        const sub = d.subjects[Number(b.dataset.rmIdx)];
-        if (sub) b.addEventListener('click', () => removeSubject(sub));
-      });
+      chips.querySelectorAll('[data-rm-idx]').forEach(b => { const sub = d.subjects[Number(b.dataset.rmIdx)]; if (sub) b.addEventListener('click', () => removeSubject(sub)); });
       const sel = document.getElementById('qSubjectSelect');
       sel.innerHTML = d.subjects.map(sub => `<option value="${escapeHtml(sub)}" ${sub === d.currentSubject ? 'selected' : ''}>${escapeHtml(sub)}</option>`).join('');
       renderSubjectMeta(d);
       document.getElementById('permSubjectChecks').innerHTML = d.subjects.map(sub => `<label class="check-item"><input type="checkbox" class="perm-sub-cb" value="${escapeHtml(sub)}"> ${escapeHtml(sub)}</label>`).join('');
       document.querySelector('#permTable tbody').innerHTML = d.permissions.map((p, i) => `<tr><td>${escapeHtml(p.name || '*')}</td><td>${escapeHtml(p.grade || '*')}</td><td>${escapeHtml(p.section || '*')}</td><td><b>${escapeHtml((p.allowedSubjects || []).join(', ') || 'Homaa')}</b></td><td><button class="btn-red" style="width:auto; padding:5px 10px; margin:0;" onclick="deletePermission(${i})">Haqi</button></td></tr>`).join('');
-      document.querySelector('#resTable tbody').innerHTML = d.results.map(r => `<tr><td>${escapeHtml(r.name)}</td><td>${escapeHtml(`${r.grade || ''}${r.section || ''}`)}</td><td>${escapeHtml(r.subject || '-')}</td><td><b>${r.score}/${r.total}</b></td><td>${escapeHtml(String(r.warnings ?? 0))}</td><td class="mono">${escapeHtml(r.receipt || '-')}</td></tr>`).join('');
+      document.querySelector('#resTable tbody').innerHTML = d.results.map((r, i) => `
+        <tr>
+          <td>${escapeHtml(r.name)}</td><td>${escapeHtml(`${r.grade || ''}${r.section || ''}`)}</td><td>${escapeHtml(r.subject || '-')}</td>
+          <td><b>${r.score}/${r.total}</b></td><td>${escapeHtml(String(r.warnings ?? 0))}</td><td class="mono">${escapeHtml(r.receipt || '-')}</td>
+          <td><button class="btn-slate" style="width:auto; padding:4px 8px; margin:0;" onclick="openAdminReview(${i})">Ilaali</button></td>
+        </tr>
+      `).join('');
       renderAttempts();
     }
 
@@ -792,195 +668,103 @@
       const name = (nameEl.value || '').trim() || '*', grade = (gradeEl.value || '').trim() || '*', section = (sectionEl.value || '').trim() || '*';
       const allowedSubjects = Array.from(document.querySelectorAll('.perm-sub-cb:checked')).map(cb => cb.value);
       if (!allowedSubjects.length) return alert('Yoo xiqqaate gosa barnootaa tokko filadhu.');
-      const d = loadStore();
-      const entry = { name, grade, section, allowedSubjects };
+      const d = loadStore(); const entry = { name, grade, section, allowedSubjects };
       const idx = d.permissions.findIndex(p => (p.name || '*').toLowerCase() === name.toLowerCase() && (p.grade || '*').toLowerCase() === grade.toLowerCase() && (p.section || '*').toLowerCase() === section.toLowerCase());
       if (idx >= 0) d.permissions[idx] = entry; else d.permissions.push(entry);
-      saveStore(d, 'permission_updated');
-      nameEl.value = ''; gradeEl.value = ''; sectionEl.value = '';
-      render();
+      saveStore(d, 'permission_updated'); nameEl.value = ''; gradeEl.value = ''; sectionEl.value = ''; render();
     }
-
-    function deletePermission(index) {
-      const d = loadStore();
-      d.permissions.splice(index, 1);
-      saveStore(d, 'permission_deleted');
-      render();
-    }
-
-    function normalizeOptKey(raw) {
-      const ch = String(raw || '').toUpperCase();
-      return ({ '1': 'A', '2': 'B', '3': 'C', '4': 'D' }[ch] || ch);
-    }
+    function deletePermission(index) { const d = loadStore(); d.permissions.splice(index, 1); saveStore(d, 'permission_deleted'); render(); }
 
     function extractInlineOptions(text) {
-      const found = {};
-      const regex = /(?:^|[\s;|]+)[\(\[\{]?([A-Da-d1-4])[\)\]\}\.:=-]+\s*([^]*?)(?=(?:[\s;|]+[\(\[\{]?[A-Da-d1-4][\)\]\}\.:=-]\s*)|$)/g;
-      let m;
-      while ((m = regex.exec(text)) !== null) {
-        const key = normalizeOptKey(m[1]);
-        const val = m[2].replace(/\s+/g, ' ').trim();
-        if (key && val && !found[key]) found[key] = val;
-      }
+      const found = {}; const regex = /(?:^|[\s;|]+)[\(\[\{]?([A-Da-d1-4])[\)\]\}\.:=-]+\s*([^]*?)(?=(?:[\s;|]+[\(\[\{]?[A-Da-d1-4][\)\]\}\.:=-]\s*)|$)/g;
+      let m; while ((m = regex.exec(text)) !== null) { const key = normalizeOptKey(m[1]); const val = m[2].replace(/\s+/g, ' ').trim(); if (key && val && !found[key]) found[key] = val; }
       return found;
     }
-
     function parseFlexibleQuestions(rawText, subject) {
-      const cleaned = String(rawText || '').replace(/\r\n?/g, '\n').trim();
-      if (!cleaned) return { items: [], skippedCount: 0 };
-
-      const blocks = cleaned.split(/\n\s*\n+/).map(b => b.trim()).filter(Boolean);
-      const items = [];
-      let skippedCount = 0;
-
+      const cleaned = String(rawText || '').replace(/\r\n?/g, '\n').trim(); if (!cleaned) return { items: [], skippedCount: 0 };
+      const blocks = cleaned.split(/\n\s*\n+/).map(b => b.trim()).filter(Boolean); const items = []; let skippedCount = 0;
       const ansLineRe = /^(?:ans(?:wer)?|key|deebii|correct|solution|sol|right\s*opt(?:ion)?)\s*[:=\-\.]?\s*[\(\[\{]?([A-Da-d1-4])[\)\]\}]?(?:\b|$)/i;
       const qStartRe = /^(?:(?:q(?:uestion)?|gaaffii|ጥያቄ)\s*#?\s*)?(\d+)\s*[\.):=\-\]]\s*(.+)$/i;
       const optStartRe = /^[\(\[\{]?([A-Da-d1-4])[\)\]\}\.:=-]\s*(.+)$/;
-
       const pushBlock = (lines) => {
-        if (!lines.length) return;
-        let q = '';
-        const opts = {};
-        let ans = '';
-        let mode = 'q';
-        let lastOpt = null;
-
+        if (!lines.length) return; let q = ''; const opts = {}; let ans = ''; let mode = 'q'; let lastOpt = null;
         for (let i = 0; i < lines.length; i++) {
-          const line = lines[i].trim();
-          if (!line) continue;
-
-          const ansM = line.match(ansLineRe);
-          if (ansM) { ans = normalizeOptKey(ansM[1]); mode = 'ans'; continue; }
-
+          const line = lines[i].trim(); if (!line) continue;
+          const ansM = line.match(ansLineRe); if (ansM) { ans = safeOpt(ansM[1]); mode = 'ans'; continue; }
           if (i === 0) {
-            const qM = line.match(qStartRe);
-            const firstLineText = qM ? qM[2].trim() : line;
+            const qM = line.match(qStartRe); const firstLineText = qM ? qM[2].trim() : line;
             const inlineOptPos = firstLineText.search(/(?:^|\s+)[\(\[\{]?[A-Da-d][\)\]\}\.:=-]\s+/);
-            if (inlineOptPos > 0) {
-              q = firstLineText.slice(0, inlineOptPos).trim();
-              Object.assign(opts, extractInlineOptions(firstLineText.slice(inlineOptPos)));
-              mode = 'opt';
-              continue;
-            }
-            q = firstLineText;
-            mode = 'q';
-            continue;
+            if (inlineOptPos > 0) { q = firstLineText.slice(0, inlineOptPos).trim(); Object.assign(opts, extractInlineOptions(firstLineText.slice(inlineOptPos))); mode = 'opt'; continue; }
+            q = firstLineText; mode = 'q'; continue;
           }
-
-          const inlineAll = extractInlineOptions(line);
-          const optKeys = Object.keys(inlineAll);
+          const inlineAll = extractInlineOptions(line); const optKeys = Object.keys(inlineAll);
           if (optStartRe.test(line) || optKeys.length >= 2) {
-            if (optKeys.length >= 2) {
-              Object.assign(opts, inlineAll);
-              lastOpt = optKeys[optKeys.length - 1];
-            } else {
-              const om = line.match(optStartRe);
-              const k = normalizeOptKey(om[1]);
-              opts[k] = om[2].trim();
-              lastOpt = k;
-            }
-            mode = 'opt';
-            continue;
+            if (optKeys.length >= 2) { Object.assign(opts, inlineAll); lastOpt = optKeys[optKeys.length - 1]; }
+            else { const om = line.match(optStartRe); const k = normalizeOptKey(om[1]); opts[k] = om[2].trim(); lastOpt = k; }
+            mode = 'opt'; continue;
           }
-
-          if (mode === 'opt' && lastOpt) opts[lastOpt] = `${opts[lastOpt]} ${line}`.trim();
-          else if (mode === 'q') q = `${q} ${line}`.trim();
+          if (mode === 'opt' && lastOpt) opts[lastOpt] = `${opts[lastOpt]} ${line}`.trim(); else if (mode === 'q') q = `${q} ${line}`.trim();
         }
-
         const trailingAns = q.match(/\s*(?:[\(\[\{]?\s*(?:ans(?:wer)?|key|deebii|correct)\s*[:=-]?\s*([A-Da-d1-4])\s*[\)\]\}]?)\s*$/i);
-        if (trailingAns) {
-          if (!ans) ans = normalizeOptKey(trailingAns[1]);
-          q = q.replace(trailingAns[0], '').trim();
-        }
-
-        if (q && opts.A && opts.B && opts.C && opts.D) items.push({ subject, q, opts, ans });
-        else skippedCount++;
+        if (trailingAns) { if (!ans) ans = safeOpt(trailingAns[1]); q = q.replace(trailingAns[0], '').trim(); }
+        if (q && opts.A && opts.B && opts.C && opts.D) items.push({ subject, q, opts, ans }); else skippedCount++;
       };
-
-      if (blocks.length > 1) {
-        blocks.forEach(b => pushBlock(b.split('\n')));
-      } else {
-        const lines = cleaned.split('\n').map(l => l.trim()).filter(Boolean);
-        let current = [];
-        for (const line of lines) {
-          if (qStartRe.test(line) && current.some(l => optStartRe.test(l) || Object.keys(extractInlineOptions(l)).length >= 2)) {
-            pushBlock(current);
-            current = [line];
-          } else {
-            current.push(line);
-          }
-        }
+      if (blocks.length > 1) blocks.forEach(b => pushBlock(b.split('\n')));
+      else {
+        const lines = cleaned.split('\n').map(l => l.trim()).filter(Boolean); let current = [];
+        for (const line of lines) { if (qStartRe.test(line) && current.some(l => optStartRe.test(l) || Object.keys(extractInlineOptions(l)).length >= 2)) { pushBlock(current); current = [line]; } else current.push(line); }
         pushBlock(current);
       }
-
       return { items, skippedCount };
     }
-
     async function addQ(publishAfter = false) {
-      const raw = document.getElementById('bulkQ').value.trim();
-      if (!raw) return alert('Gaaffilee galchi.');
-      const d = loadStore();
-      const sub = document.getElementById('qSubjectSelect').value || d.currentSubject;
-      const { items, skippedCount } = parseFlexibleQuestions(raw, sub);
-      if (!items.length) return alert('Gaaffileen sirnaan hin dubbifamne.');
+      const raw = document.getElementById('bulkQ').value.trim(); if (!raw) return alert('Gaaffilee galchi.');
+      const d = loadStore(); const sub = document.getElementById('qSubjectSelect').value || d.currentSubject;
+      const { items } = parseFlexibleQuestions(raw, sub); if (!items.length) return alert('Gaaffileen sirnaan hin dubbifamne.');
       d.questionsBySubject[sub] = [...(d.questionsBySubject[sub] || []), ...items];
-      saveStore(d, 'questions_added');
-      document.getElementById('bulkQ').value = '';
-      render();
-      showToast(`Gaaffilee ${items.length} olkaa'ameera`);
+      saveStore(d, 'questions_added'); document.getElementById('bulkQ').value = ''; render(); showToast(`Gaaffilee ${items.length} olkaa'ameera`);
       if (publishAfter) await publishToGitHub(true);
     }
-
     function applyAns() {
-      const raw = document.getElementById('bulkAns').value.trim();
-      if (!raw) return alert('Deebii galchi.');
-      const d = loadStore();
-      const sub = document.getElementById('qSubjectSelect').value || d.currentSubject;
-      const list = d.questionsBySubject[sub] || [];
-
-      let updated = 0;
-      const seenNums = new Set();
+      const raw = document.getElementById('bulkAns').value.trim(); if (!raw) return alert('Deebii galchi.');
+      const d = loadStore(); const sub = document.getElementById('qSubjectSelect').value || d.currentSubject; const list = d.questionsBySubject[sub] || [];
+      let updated = 0; const seenNums = new Set();
       const pairRegex = /(?:^|[\s;|]+)(?:q(?:uestion)?\s*#?\s*)?(\d+)\s*[\.):,=\-→>]*\s*[\(\[\{]?([A-Da-d1-4])[\)\]\}]?(?=$|[\s;|,]+)/gi;
-      let m;
-      while ((m = pairRegex.exec(raw)) !== null) {
-        const idx = Number(m[1]) - 1;
-        const ans = normalizeOptKey(m[2]);
-        if (list[idx]) { list[idx].ans = ans; seenNums.add(idx); updated++; }
-      }
-
+      let m; while ((m = pairRegex.exec(raw)) !== null) { const idx = Number(m[1]) - 1; const ans = safeOpt(m[2]); if (list[idx] && ans) { list[idx].ans = ans; seenNums.add(idx); updated++; } }
       if (updated === 0) {
         const tokens = raw.split(/[\s,;|]+/).map(t => t.replace(/[\(\[\{\)\]\}.:=-]/g, '').trim()).filter(Boolean);
-        if (tokens.every(t => /^[A-Da-d1-4]$/.test(t))) {
-          tokens.forEach((t, i) => {
-            if (list[i] && !seenNums.has(i)) { list[i].ans = normalizeOptKey(t); updated++; }
-          });
-        }
+        if (tokens.every(t => /^[A-Da-d1-4]$/.test(t))) tokens.forEach((t, i) => { const ans = safeOpt(t); if (list[i] && ans && !seenNums.has(i)) { list[i].ans = ans; updated++; } });
       }
-
-      saveStore(d, 'answers_updated');
-      render();
-      showToast(`Deebii ${updated} haaromfameera`);
+      saveStore(d, 'answers_updated'); render(); showToast(`Deebii ${updated} haaromfameera`);
     }
-
     function exportCSV() {
-      const d = loadStore();
-      const rows = [['Name', 'Grade', 'Section', 'Subject', 'Score', 'Total', 'Warnings', 'Reason', 'Receipt', 'Date']];
+      const d = loadStore(); const rows = [['Name', 'Grade', 'Section', 'Subject', 'Score', 'Total', 'Warnings', 'Reason', 'Receipt', 'Date']];
       d.results.forEach(r => rows.push([r.name, r.grade, r.section, r.subject || '', r.score, r.total, r.warnings ?? 0, r.reason || '', r.receipt || '', r.date]));
       const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url; a.download = 'exam_results.csv'; a.click();
-      URL.revokeObjectURL(url);
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' }); const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'exam_results.csv'; a.click(); URL.revokeObjectURL(url);
     }
+    function clearRes() { if (!confirm("Bu'aa barattootaa hundaa haquu?")) return; const d = loadStore(); d.results = []; saveStore(d, 'results_cleared'); closeAdminReview(); render(); }
 
-    function clearRes() {
-      if (!confirm("Bu'aa barattootaa hundaa haquu?")) return;
-      const d = loadStore();
-      d.results = [];
-      saveStore(d, 'results_cleared');
-      render();
+    if (syncChannel) {
+      syncChannel.onmessage = (ev) => {
+        const msg = ev.data; if (!msg) return;
+        if (msg.type === 'exam_submitted') {
+          const d = loadStore();
+          const rec = {
+            name: msg.student?.name || 'Barataa', grade: msg.student?.grade || '', section: msg.student?.section || '',
+            subject: msg.student?.subject || d.currentSubject, score: Number(msg.score || 0), total: Number(msg.total || 0),
+            warnings: Number(msg.warnings || 0), reason: msg.reason || 'sync', receipt: msg.receipt || '',
+            date: msg.date || new Date().toLocaleString(), review: Array.isArray(msg.review) ? msg.review : []
+          };
+          if (!rec.receipt || !d.results.some(x => x.receipt === rec.receipt)) {
+            d.results.push(rec); localStorage.setItem(KEY, JSON.stringify({ ...d, updatedAt: Date.now() }));
+            if (!document.getElementById('panel').classList.contains('hidden')) render();
+          }
+        } else if (msg.type === 'ATTEMPT_RESET' && !document.getElementById('panel').classList.contains('hidden')) renderAttempts();
+      };
     }
+    window.addEventListener('storage', (e) => { if ((e.key === KEY || e.key === ATTEMPTS_KEY) && !document.getElementById('panel').classList.contains('hidden')) render(); });
   </script>
 </body>
 </html>
