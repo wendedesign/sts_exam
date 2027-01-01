@@ -9,105 +9,41 @@
   <meta name="theme-color" content="#1e3a8a">
   <style>
     * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
-    html, body {
-      width: 100%;
-      min-height: 100vh;
-      margin: 0;
-    }
+    html, body { width: 100%; min-height: 100vh; margin: 0; }
     body {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      color: #0f172a;
+      display: flex; align-items: center; justify-content: center; padding: 20px; color: #0f172a;
       background: linear-gradient(135deg, rgba(15, 23, 42, 0.72), rgba(29, 78, 216, 0.58), rgba(14, 165, 233, 0.52)), url('image.jpg') center/cover no-repeat fixed;
     }
-    body.exam-running {
-      padding: 28px;
-      overflow: hidden;
-    }
+    body.exam-running { padding: 28px; overflow: hidden; }
     .no-copy, .no-copy * {
-      -webkit-user-select: none !important;
-      -moz-user-select: none !important;
-      -ms-user-select: none !important;
-      user-select: none !important;
-      -webkit-touch-callout: none !important;
+      -webkit-user-select: none !important; -moz-user-select: none !important;
+      -ms-user-select: none !important; user-select: none !important; -webkit-touch-callout: none !important;
     }
-    .wrap {
-      width: 100%;
-      max-width: 780px;
-      margin: auto;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-    }
+    .wrap { width: 100%; max-width: 780px; margin: auto; display: flex; flex-direction: column; align-items: center; justify-content: center; }
     .card {
-      position: relative;
-      width: 100%;
-      background: rgba(255, 255, 255, 0.96);
-      border-radius: 18px;
-      padding: 22px;
-      margin-bottom: 16px;
-      box-shadow: 0 18px 40px rgba(2, 6, 23, 0.28);
-      overflow: hidden;
+      position: relative; width: 100%; background: rgba(255, 255, 255, 0.96);
+      border-radius: 18px; padding: 22px; margin-bottom: 16px;
+      box-shadow: 0 18px 40px rgba(2, 6, 23, 0.28); overflow: hidden;
     }
-    #examCard {
-      max-width: 760px;
-      max-height: calc(100vh - 56px);
-      overflow-y: auto;
-      margin-bottom: 0;
-    }
+    #examCard { max-width: 760px; max-height: calc(100vh - 56px); overflow-y: auto; margin-bottom: 0; }
     .head-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .lang-pill {
-      background: #eff6ff;
-      color: #1e3a8a;
-      border: 1px solid #bfdbfe;
-      padding: 5px 11px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-    }
+    .lang-pill { background: #eff6ff; color: #1e3a8a; border: 1px solid #bfdbfe; padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; }
     h2, h3 { margin: 0 0 8px; color: #1e3a8a; }
-    .form-prompt {
-      margin: 0 0 10px;
-      padding: 8px 12px;
-      border-radius: 10px;
-      background: #eff6ff;
-      border-left: 4px solid #1d4ed8;
-      color: #1e3a8a;
-      font-weight: 700;
-      font-size: 15px;
-    }
-    input, select, button {
-      width: 100%;
-      padding: 12px 14px;
-      margin: 7px 0;
-      border-radius: 10px;
-      border: 1px solid #cbd5e1;
-      font-size: 16px;
-    }
+    .form-prompt { margin: 0 0 10px; padding: 8px 12px; border-radius: 10px; background: #eff6ff; border-left: 4px solid #1d4ed8; color: #1e3a8a; font-weight: 700; font-size: 15px; }
+    input, select, button { width: 100%; padding: 12px 14px; margin: 7px 0; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 16px; }
     button { background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff; border: none; font-weight: 700; cursor: pointer; }
     button:hover { filter: brightness(1.06); }
     button:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-green { background: linear-gradient(135deg, #16a34a, #15803d); }
     .btn-gray { background: #475569; }
+    .subject-row { display: flex; gap: 8px; align-items: center; }
+    .subject-row select { flex: 1; margin: 7px 0; }
+    .btn-refresh { width: auto; min-width: 112px; padding: 12px 14px; margin: 7px 0; background: #0f172a; font-size: 14px; }
     .hidden { display: none !important; }
     .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .badge { background: #eff6ff; color: #1e3a8a; padding: 6px 12px; border-radius: 999px; font-weight: 700; font-size: 14px; }
     .warn-badge { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
-    .opt {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 12px 14px;
-      margin: 8px 0;
-      border: 1.5px solid #cbd5e1;
-      border-radius: 12px;
-      cursor: pointer;
-      background: #fff;
-      font-size: 15px;
-    }
+    .opt { display: flex; align-items: center; gap: 10px; padding: 12px 14px; margin: 8px 0; border: 1.5px solid #cbd5e1; border-radius: 12px; cursor: pointer; background: #fff; font-size: 15px; }
     .opt.selected { border-color: #1d4ed8; background: #eff6ff; }
     .opt input { width: auto; margin: 0; }
     .nav { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
@@ -115,16 +51,7 @@
     .muted { color: #475569; font-size: 14px; }
     .err-msg { color: #b91c1c; font-weight: 700; margin-top: 8px; font-size: 14px; }
     .resume-box { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; }
-    .receipt-box {
-      margin-top: 12px;
-      padding: 12px 14px;
-      border-radius: 12px;
-      background: #f8fafc;
-      border: 1px dashed #94a3b8;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 13px;
-      word-break: break-all;
-    }
+    .receipt-box { margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: #f8fafc; border: 1px dashed #94a3b8; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; word-break: break-all; }
   </style>
 </head>
 <body>
@@ -136,18 +63,25 @@
       </div>
       <p id="formPrompt" class="form-prompt">Odeeffannoo armaan gadii guutaa</p>
       <p id="formDesc" class="muted">Maqaa, kutaa, daree, gosa barnootaa fi password qormaataa (yoo jiraate) galchuun eegali. Yeroo jalqabde fullscreen ta'a.</p>
+
       <div id="resumeBanner" class="resume-box hidden">
         <b id="resumeTitle">Qormaanni addaan cite jira!</b>
         <p id="resumeText" class="muted" style="margin:4px 0 8px;"></p>
         <button id="resumeBtn" type="button" class="btn-green" onclick="resumeDraftExam()">Draft Irraa Itti Fufi</button>
       </div>
+
       <input type="text" id="stuName" placeholder="Maqaa Guutuu" autocomplete="name" oninput="refreshAllowedSubjects()">
       <div style="display:flex; gap:10px; flex-wrap:wrap;">
         <input type="text" id="stuGrade" placeholder="Kutaa (Fkn: 10)" style="flex:1; min-width:140px;" oninput="refreshAllowedSubjects()">
         <input type="text" id="stuSection" placeholder="Daree (Fkn: A)" style="flex:1; min-width:140px;" oninput="refreshAllowedSubjects()">
       </div>
-      <select id="stuSubject"></select>
+
+      <div class="subject-row">
+        <select id="stuSubject"></select>
+        <button id="refreshBtn" type="button" class="btn-refresh" onclick="manualRefreshSubjects()">Haaromsi</button>
+      </div>
       <p id="subjectAccessHint" class="muted" style="margin:2px 0 6px;"></p>
+
       <input type="password" id="stuPass" placeholder="Password Qormaataa (yoo bulchaan kaa'e)">
       <button id="startBtn" type="button" onclick="startExam()">Qormaata Eegali</button>
       <p id="statusMsg" class="muted"></p>
@@ -186,145 +120,79 @@
     const CHANNEL_NAME = 'sts_exam_sync_v1';
     const MAX_WARNINGS = 3;
     const VIOLATION_COOLDOWN_MS = 2500;
-
     const syncChannel = ('BroadcastChannel' in window) ? new BroadcastChannel(CHANNEL_NAME) : null;
 
     const I18N = {
       om: {
-        title: 'Galmee Barataa',
-        langBadge: 'Afaan: OM (Admin)',
-        formPrompt: 'Odeeffannoo armaan gadii guutaa',
+        title: 'Galmee Barataa', langBadge: 'Afaan: OM (Admin)', formPrompt: 'Odeeffannoo armaan gadii guutaa',
         desc: "Maqaa, kutaa, daree, gosa barnootaa (kan admin eeyyame qofa) fi password qormaataa galchuun eegali. Yeroo jalqabde fullscreen ta'a.",
-        namePh: 'Maqaa Guutuu',
-        gradePh: 'Kutaa (Fkn: 10)',
-        sectionPh: 'Daree (Fkn: A)',
-        passPh: "Password Qormaataa (yoo bulchaan kaa'e)",
-        startBtn: 'Qormaata Eegali',
-        resumeTitle: 'Qormaanni addaan cite jira!',
-        resumeBtn: 'Draft Irraa Itti Fufi',
-        prevBtn: 'Duraa',
-        nextBtn: 'Itti Aanuu',
-        submitBtn: 'Xumuri (Submit)',
-        warnPrefix: 'Akeekkachiisa',
-        warnAlert: "Xumuri (Submit) malee ba'uun hin danda'amu!",
-        lastQAlert: 'Kun gaaffii dhumaa ti. Xumuri (Submit) tuqi.',
-        qPrefix: 'Gaaffii',
-        scoreLabel: 'Qabxii',
-        resultTitle: "Bu'aa Qormaataa",
-        resultNote: "Qormaatni kun cufameera. Deebi'ee seenuun hin danda'amu.",
-        allSubjectsHint: 'Gosa barnootaa qormaataaf qophaa\'an hunda argaa jirta.',
+        namePh: 'Maqaa Guutuu', gradePh: 'Kutaa (Fkn: 10)', sectionPh: 'Daree (Fkn: A)', passPh: "Password Qormaataa (yoo bulchaan kaa'e)",
+        startBtn: 'Qormaata Eegali', refreshBtn: 'Haaromsi', refreshingMsg: 'Gosa barnootaa haaraa fidaa jira...', refreshedMsg: 'Haaromfameera.',
+        resumeTitle: 'Qormaanni addaan cite jira!', resumeBtn: 'Draft Irraa Itti Fufi',
+        prevBtn: 'Duraa', nextBtn: 'Itti Aanuu', submitBtn: 'Xumuri (Submit)',
+        warnPrefix: 'Akeekkachiisa', warnAlert: "Xumuri (Submit) malee ba'uun hin danda'amu!",
+        lastQAlert: 'Kun gaaffii dhumaa ti. Xumuri (Submit) tuqi.', qPrefix: 'Gaaffii', scoreLabel: 'Qabxii',
+        resultTitle: "Bu'aa Qormaataa", resultNote: "Qormaatni kun cufameera. Deebi'ee seenuun hin danda'amu.",
+        allSubjectsHint: "Gosa barnootaa qormaataaf qophaa'an hunda argaa jirta.",
         restrictedHint: 'Gosa barnootaa bulchaan siif eeyyame qofa argaa jirta.',
         noSubjectHint: 'Maqaa/kutaa/daree keetiif gosti barnootaa eeyyamame hin jiru. Admin gaafadhu.'
       },
       en: {
-        title: 'Student Registration',
-        langBadge: 'Lang: EN (Admin)',
-        formPrompt: 'Fill in the information below',
+        title: 'Student Registration', langBadge: 'Lang: EN (Admin)', formPrompt: 'Fill in the information below',
         desc: 'Enter your name, grade, section, allowed subject, and exam password (if set) to start. Fullscreen locks on start.',
-        namePh: 'Full Name',
-        gradePh: 'Grade (e.g. 10)',
-        sectionPh: 'Section (e.g. A)',
-        passPh: 'Exam Password (if set by admin)',
-        startBtn: 'Start Exam',
-        resumeTitle: 'An unfinished exam was found!',
-        resumeBtn: 'Resume from Draft',
-        prevBtn: 'Previous',
-        nextBtn: 'Next',
-        submitBtn: 'Submit',
-        warnPrefix: 'Warning',
-        warnAlert: 'Exiting without Submit is not allowed!',
-        lastQAlert: 'This is the last question. Tap Submit.',
-        qPrefix: 'Question',
-        scoreLabel: 'Score',
-        resultTitle: 'Exam Result',
-        resultNote: 'This exam is now locked and cannot be reopened.',
+        namePh: 'Full Name', gradePh: 'Grade (e.g. 10)', sectionPh: 'Section (e.g. A)', passPh: 'Exam Password (if set by admin)',
+        startBtn: 'Start Exam', refreshBtn: 'Refresh', refreshingMsg: 'Fetching latest subjects...', refreshedMsg: 'Updated.',
+        resumeTitle: 'An unfinished exam was found!', resumeBtn: 'Resume from Draft',
+        prevBtn: 'Previous', nextBtn: 'Next', submitBtn: 'Submit',
+        warnPrefix: 'Warning', warnAlert: 'Exiting without Submit is not allowed!',
+        lastQAlert: 'This is the last question. Tap Submit.', qPrefix: 'Question', scoreLabel: 'Score',
+        resultTitle: 'Exam Result', resultNote: 'This exam is now locked and cannot be reopened.',
         allSubjectsHint: 'Showing all available exam subjects.',
         restrictedHint: 'Showing only subjects approved by the admin for you.',
         noSubjectHint: 'No subjects are allowed for your details. Contact the admin.'
       },
       am: {
-        title: 'የተማሪ ምዝገባ',
-        langBadge: 'ቋንቋ: AM (Admin)',
-        formPrompt: 'ከዚህ በታች ያለውን መረጃ ይሙሉ',
+        title: 'የተማሪ ምዝገባ', langBadge: 'ቋንቋ: AM (Admin)', formPrompt: 'ከዚህ በታች ያለውን መረጃ ይሙሉ',
         desc: 'ለመጀመር ስም፣ ክፍል፣ ሴክሽን፣ የተፈቀደ የትምህርት አይነት እና የፈተና ይለፍ ቃል ያስገቡ። ሲጀምር ሙሉ ስክሪን ይሆናል።',
-        namePh: 'ሙሉ ስም',
-        gradePh: 'ክፍል (ምሳሌ፡ 10)',
-        sectionPh: 'ሴክሽን (ምሳሌ፡ A)',
-        passPh: 'የፈተና ይለፍ ቃል (አስተዳዳሪ ካዘጋጀ)',
-        startBtn: 'ፈተና ጀምር',
-        resumeTitle: 'ያልተጠናቀቀ ፈተና ተገኝቷል!',
-        resumeBtn: 'ከረቂቅ ይቀጥሉ',
-        prevBtn: 'ቀዳሚ',
-        nextBtn: 'ቀጣይ',
-        submitBtn: 'አስረክብ (Submit)',
-        warnPrefix: 'ማስጠንቀቂያ',
-        warnAlert: 'ያለ Submit መውጣት አይቻልም!',
-        lastQAlert: 'ይህ የመጨረሻው ጥያቄ ነው። አስረክብ (Submit) ይጫኑ።',
-        qPrefix: 'ጥያቄ',
-        scoreLabel: 'ውጤት',
-        resultTitle: 'የፈተና ውጤት',
-        resultNote: 'ይህ ፈተና ተዘግቷል፤ እንደገና መክፈት አይቻልም።',
+        namePh: 'ሙሉ ስም', gradePh: 'ክፍል (ምሳሌ፡ 10)', sectionPh: 'ሴክሽን (ምሳሌ፡ A)', passPh: 'የፈተና ይለፍ ቃል (አስተዳዳሪ ካዘጋጀ)',
+        startBtn: 'ፈተና ጀምር', refreshBtn: 'አድስ', refreshingMsg: 'አዳዲስ ትምህርቶችን በማምጣት ላይ...', refreshedMsg: 'ታድሷል።',
+        resumeTitle: 'ያልተጠናቀቀ ፈተና ተገኝቷል!', resumeBtn: 'ከረቂቅ ይቀጥሉ',
+        prevBtn: 'ቀዳሚ', nextBtn: 'ቀጣይ', submitBtn: 'አስረክብ (Submit)',
+        warnPrefix: 'ማስጠንቀቂያ', warnAlert: 'ያለ Submit መውጣት አይቻልም!',
+        lastQAlert: 'ይህ የመጨረሻው ጥያቄ ነው። አስረክብ (Submit) ይጫኑ።', qPrefix: 'ጥያቄ', scoreLabel: 'ውጤት',
+        resultTitle: 'የፈተና ውጤት', resultNote: 'ይህ ፈተና ተዘግቷል፤ እንደገና መክፈት አይቻልም።',
         allSubjectsHint: 'ሁሉም የሚገኙ የፈተና ትምህርቶች እየታዩ ነው።',
         restrictedHint: 'አስተዳዳሪ ለእርስዎ የፈቀዳቸው ትምህርቶች ብቻ እየታዩ ነው።',
         noSubjectHint: 'ለመረጃዎ የተፈቀደ የትምህርት አይነት የለም። አስተዳዳሪውን ያነጋግሩ።'
       }
     };
 
-    let questions = [];
-    let answers = {};
-    let idx = 0;
-    let timerId = null;
-    let remainingSec = 1800;
-    let student = {};
-    let selectedSubject = '';
-    let currentAttemptKey = '';
-    let warnings = 0;
-    let lastViolationAt = 0;
-    let isSubmitting = false;
-    let examActive = false;
+    let questions = [], answers = {}, idx = 0, timerId = null, remainingSec = 1800;
+    let student = {}, selectedSubject = '', currentAttemptKey = '';
+    let warnings = 0, lastViolationAt = 0, isSubmitting = false, examActive = false;
 
     function escapeHtml(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+      return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
-
     function buildAttemptKey(name, grade, section, subject = '') {
       return [name, grade, section, subject].map(x => String(x || '').trim().toLowerCase()).join('|');
     }
-
-    function loadAttempts() {
-      try { return JSON.parse(localStorage.getItem(ATTEMPTS_KEY) || '{}'); } catch (_) { return {}; }
-    }
-
-    function saveAttempts(obj) {
-      localStorage.setItem(ATTEMPTS_KEY, JSON.stringify(obj));
-    }
+    function loadAttempts() { try { return JSON.parse(localStorage.getItem(ATTEMPTS_KEY) || '{}'); } catch (_) { return {}; } }
+    function saveAttempts(obj) { localStorage.setItem(ATTEMPTS_KEY, JSON.stringify(obj)); }
 
     function loadStore() {
       try {
         const d = JSON.parse(localStorage.getItem(KEY) || '{}');
         return {
-          examPass: d.examPass || '',
-          examPassHash: d.examPassHash || '',
-          lang: d.lang || 'om',
-          timer: d.timer || 30,
-          subjects: Array.isArray(d.subjects) ? d.subjects : [],
+          examPass: d.examPass || '', examPassHash: d.examPassHash || '', lang: d.lang || 'om',
+          timer: d.timer || 30, subjects: Array.isArray(d.subjects) ? d.subjects : [],
           questions: Array.isArray(d.questions) ? d.questions : [],
-          questionsBySubject: d.questionsBySubject || {},
-          currentSubject: d.currentSubject || '',
+          questionsBySubject: d.questionsBySubject || {}, currentSubject: d.currentSubject || '',
           permissions: Array.isArray(d.permissions) ? d.permissions : [],
           results: Array.isArray(d.results) ? d.results : []
         };
       } catch (_) {
-        return {
-          examPass: '', examPassHash: '', lang: 'om', timer: 30,
-          subjects: [], questions: [], questionsBySubject: {},
-          currentSubject: '', permissions: [], results: []
-        };
+        return { examPass: '', examPassHash: '', lang: 'om', timer: 30, subjects: [], questions: [], questionsBySubject: {}, currentSubject: '', permissions: [], results: [] };
       }
     }
 
@@ -340,23 +208,13 @@
       document.documentElement.lang = code;
       localStorage.setItem(LANG_KEY, code);
       const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = v; };
-      const setPh  = (id, v) => { const el = document.getElementById(id); if (el) el.placeholder = v; };
-      setTxt('formTitle', t.title);
-      setTxt('adminLangBadge', t.langBadge);
-      setTxt('formPrompt', t.formPrompt);
-      setTxt('formDesc', t.desc);
-      setPh('stuName', t.namePh);
-      setPh('stuGrade', t.gradePh);
-      setPh('stuSection', t.sectionPh);
-      setPh('stuPass', t.passPh);
-      setTxt('startBtn', t.startBtn);
-      setTxt('resumeTitle', t.resumeTitle);
-      setTxt('resumeBtn', t.resumeBtn);
-      setTxt('prevBtn', t.prevBtn);
-      setTxt('nextBtn', t.nextBtn);
-      setTxt('submitBtn', t.submitBtn);
-      setTxt('resultTitle', t.resultTitle);
-      setTxt('resultNote', t.resultNote);
+      const setPh = (id, v) => { const el = document.getElementById(id); if (el) el.placeholder = v; };
+      setTxt('formTitle', t.title); setTxt('adminLangBadge', t.langBadge); setTxt('formPrompt', t.formPrompt); setTxt('formDesc', t.desc);
+      setPh('stuName', t.namePh); setPh('stuGrade', t.gradePh); setPh('stuSection', t.sectionPh); setPh('stuPass', t.passPh);
+      setTxt('startBtn', t.startBtn); setTxt('refreshBtn', t.refreshBtn);
+      setTxt('resumeTitle', t.resumeTitle); setTxt('resumeBtn', t.resumeBtn);
+      setTxt('prevBtn', t.prevBtn); setTxt('nextBtn', t.nextBtn); setTxt('submitBtn', t.submitBtn);
+      setTxt('resultTitle', t.resultTitle); setTxt('resultNote', t.resultNote);
       updateWarningBadge();
       refreshAllowedSubjects();
       if (examActive && questions.length) renderQ();
@@ -368,7 +226,6 @@
       const digest = await crypto.subtle.digest('SHA-256', buf);
       return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
     }
-
     async function verifyExamPass(store, inputPass) {
       const entered = String(inputPass || '').trim();
       if (store.examPassHash) return (await sha256Hex(entered)) === store.examPassHash;
@@ -417,10 +274,7 @@
       sel.disabled = false;
       if (startBtn) startBtn.disabled = false;
       sel.innerHTML = allowed.map(s => `<option value="${escapeHtml(s)}" ${s === prev ? 'selected' : ''}>${escapeHtml(s)}</option>`).join('');
-      if (hint) {
-        hint.innerText = mode === 'restricted' ? t.restrictedHint : t.allSubjectsHint;
-        hint.style.color = '#1e3a8a';
-      }
+      if (hint) { hint.innerText = mode === 'restricted' ? t.restrictedHint : t.allSubjectsHint; hint.style.color = '#1e3a8a'; }
     }
 
     function isSubjectAllowed(store, name, grade, section, subject) {
@@ -434,18 +288,22 @@
         if (subject && Array.isArray(map[subject]) && map[subject].length) return map[subject];
         if (Array.isArray(data.questions) && data.questions.length && (!subject || subject === data.currentSubject)) return data.questions;
         const sub = (data.currentSubject && Array.isArray(map[data.currentSubject]) && map[data.currentSubject].length)
-          ? data.currentSubject
-          : Object.keys(map).find(k => Array.isArray(map[k]) && map[k].length);
+          ? data.currentSubject : Object.keys(map).find(k => Array.isArray(map[k]) && map[k].length);
         if (sub) return map[sub];
       }
       return [];
     }
 
     async function fetchLatestQuestionJson() {
-      const res = await fetch(`./question.json?t=${Date.now()}`, { cache: 'no-store' });
+      const nonce = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      const res = await fetch(`./question.json?v=${nonce}`, {
+        cache: 'no-store',
+        headers: { 'Cache-Control': 'no-cache, no-store, must-revalidate', 'Pragma': 'no-cache', 'Expires': '0' }
+      });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       const raw = loadStore();
+
       if (data && !Array.isArray(data) && typeof data === 'object') {
         if (typeof data.examPass === 'string') raw.examPass = data.examPass;
         if (typeof data.examPassHash === 'string') raw.examPassHash = data.examPassHash;
@@ -459,7 +317,24 @@
       }
       localStorage.setItem(KEY, JSON.stringify(raw));
       applyLanguage(getAdminLang());
+      refreshAllowedSubjects(raw);
       return data;
+    }
+
+    async function manualRefreshSubjects() {
+      const btn = document.getElementById('refreshBtn');
+      const statusEl = document.getElementById('statusMsg');
+      const t = I18N[getAdminLang()] || I18N.om;
+      if (btn) btn.disabled = true;
+      if (statusEl) statusEl.innerText = t.refreshingMsg;
+      try {
+        await fetchLatestQuestionJson();
+        if (statusEl) statusEl.innerText = t.refreshedMsg;
+      } catch (_) {
+        if (statusEl) statusEl.innerText = 'JSON haaraa argamuun hin danda\'amne.';
+      } finally {
+        if (btn) btn.disabled = false;
+      }
     }
 
     async function getExamQuestions(subject) {
@@ -488,7 +363,6 @@
       if (!currentAttemptKey) return;
       localStorage.setItem(DRAFT_KEY, JSON.stringify({ attemptKey: currentAttemptKey, student, subject: selectedSubject, answers, idx, remainingSec, warnings, updatedAt: new Date().toISOString() }));
     }
-
     function checkDraftBanner() {
       const draft = loadDraft(), attempts = loadAttempts();
       const banner = document.getElementById('resumeBanner'), text = document.getElementById('resumeText');
@@ -501,17 +375,9 @@
 
     function startTimerLoop() {
       clearInterval(timerId);
-      timerId = setInterval(() => {
-        remainingSec = Math.max(0, remainingSec - 1);
-        updateTimer(); saveDraft();
-        if (remainingSec <= 0) submitExam('timeout');
-      }, 1000);
+      timerId = setInterval(() => { remainingSec = Math.max(0, remainingSec - 1); updateTimer(); saveDraft(); if (remainingSec <= 0) submitExam('timeout'); }, 1000);
     }
-
-    function getFullscreenElement() {
-      return document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement || null;
-    }
-
+    function getFullscreenElement() { return document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement || null; }
     async function enterFullscreenLock() {
       const el = document.documentElement;
       try {
@@ -523,7 +389,6 @@
       } catch (_) {}
       try { history.pushState({ examLock: true }, '', location.href); } catch (_) {}
     }
-
     function showExamCenterView() {
       document.body.classList.add('exam-running');
       document.getElementById('startCard').classList.add('hidden');
@@ -537,15 +402,12 @@
       if (loadAttempts()[draft.attemptKey]?.status === 'submitted') { alert('Qormaatni kun duraan xumurameera.'); checkDraftBanner(); return; }
       student = draft.student; selectedSubject = draft.subject || ''; currentAttemptKey = draft.attemptKey;
       answers = draft.answers || {}; idx = draft.idx || 0;
-      remainingSec = Number.isFinite(draft.remainingSec) ? draft.remainingSec : 1800;
-      warnings = draft.warnings || 0;
+      remainingSec = Number.isFinite(draft.remainingSec) ? draft.remainingSec : 1800; warnings = draft.warnings || 0;
       questions = await getExamQuestions(selectedSubject);
       if (!questions.length) { alert('Gaaffileen draft sanaaf argamuu hin dandeenye.'); return; }
       idx = Math.min(Math.max(0, idx), questions.length - 1);
       isSubmitting = false; examActive = true;
-      showExamCenterView();
-      await enterFullscreenLock();
-      updateWarningBadge(); renderQ(); updateTimer(); startTimerLoop();
+      showExamCenterView(); await enterFullscreenLock(); updateWarningBadge(); renderQ(); updateTimer(); startTimerLoop();
     }
 
     async function startExam() {
@@ -577,38 +439,26 @@
       const attempts = loadAttempts();
       const existing = attempts[currentAttemptKey];
       if (existing?.status === 'submitted') { lockEl.innerText = "Qormaata kana duraan xumurtee jirta."; alert(lockEl.innerText); return; }
-
       const draft = loadDraft();
       if (draft && draft.attemptKey === currentAttemptKey && !existing?.status) {
         if (confirm('Yaalii kee kan duraa argameera. Bakka dhaabde irraa itti fufuu barbaaddaa?')) { await resumeDraftExam(); return; }
       }
-
       attempts[currentAttemptKey] = { status: 'in_progress', startedAt: existing?.startedAt || new Date().toISOString() };
       saveAttempts(attempts);
       student = { name, grade, section, subject: selectedSubject };
       answers = {}; idx = 0; warnings = 0; lastViolationAt = 0; isSubmitting = false; examActive = true;
       remainingSec = (parseInt(store.timer, 10) || 30) * 60;
-      saveDraft();
-      showExamCenterView();
-      await enterFullscreenLock();
-      updateWarningBadge(); renderQ(); updateTimer(); startTimerLoop();
+      saveDraft(); showExamCenterView(); await enterFullscreenLock(); updateWarningBadge(); renderQ(); updateTimer(); startTimerLoop();
     }
 
-    function updateWarningBadge() {
-      const t = I18N[getAdminLang()] || I18N.om;
-      document.getElementById('warnBadge').innerText = `${t.warnPrefix}: ${warnings} / ${MAX_WARNINGS}`;
-    }
-
+    function updateWarningBadge() { const t = I18N[getAdminLang()] || I18N.om; document.getElementById('warnBadge').innerText = `${t.warnPrefix}: ${warnings} / ${MAX_WARNINGS}`; }
     function updateTimer() {
       const m = String(Math.floor(remainingSec / 60)).padStart(2, '0');
       const s = String(remainingSec % 60).padStart(2, '0');
       document.getElementById('timerBadge').innerText = `${m}:${s}`;
     }
-
     function renderQ() {
-      const t = I18N[getAdminLang()] || I18N.om;
-      const q = questions[idx];
-      if (!q) return;
+      const t = I18N[getAdminLang()] || I18N.om; const q = questions[idx]; if (!q) return;
       document.getElementById('progressBadge').innerText = `${t.qPrefix} ${idx + 1} / ${questions.length}`;
       document.getElementById('qText').innerText = `${idx + 1}. ${q.q}`;
       const letters = ['A', 'B', 'C', 'D'];
@@ -618,7 +468,6 @@
         return `<label class="opt ${isSel ? 'selected' : ''}"><input type="radio" name="opt" value="${L}" ${isSel ? 'checked' : ''} onchange="selectAns('${L}')"><b>${L}.</b> ${escapeHtml(val)}</label>`;
       }).join('');
     }
-
     function selectAns(L) {
       answers[idx] = L;
       document.querySelectorAll('#optsBox .opt').forEach(lbl => {
@@ -627,21 +476,13 @@
       });
       saveDraft();
     }
-
     function prevQ() { if (idx > 0) { idx--; saveDraft(); renderQ(); } }
-    function nextQ() {
-      const t = I18N[getAdminLang()] || I18N.om;
-      if (idx < questions.length - 1) { idx++; saveDraft(); renderQ(); }
-      else alert(t.lastQAlert);
-    }
+    function nextQ() { const t = I18N[getAdminLang()] || I18N.om; if (idx < questions.length - 1) { idx++; saveDraft(); renderQ(); } else alert(t.lastQAlert); }
 
     function registerViolation(reason) {
       if (!examActive || isSubmitting) return;
-      const now = Date.now();
-      if (now - lastViolationAt < VIOLATION_COOLDOWN_MS) return;
-      lastViolationAt = now;
-      const t = I18N[getAdminLang()] || I18N.om;
-      warnings++; updateWarningBadge(); saveDraft();
+      const now = Date.now(); if (now - lastViolationAt < VIOLATION_COOLDOWN_MS) return;
+      lastViolationAt = now; const t = I18N[getAdminLang()] || I18N.om; warnings++; updateWarningBadge(); saveDraft();
       if (warnings >= MAX_WARNINGS) submitExam('violation:' + reason);
       else { alert(`${t.warnPrefix} (${warnings}/${MAX_WARNINGS}): ${t.warnAlert}`); enterFullscreenLock(); }
     }
@@ -654,7 +495,6 @@
     window.addEventListener('beforeunload', (e) => { if (examActive && !isSubmitting) { saveDraft(); e.preventDefault(); e.returnValue = ''; return ''; } });
     window.addEventListener('pagehide', () => { if (examActive && !isSubmitting) saveDraft(); });
     ['copy', 'cut', 'paste', 'contextmenu', 'dragstart'].forEach(ev => document.addEventListener(ev, (e) => { if (examActive && !isSubmitting) e.preventDefault(); }));
-
     document.addEventListener('keydown', (e) => {
       if (!examActive || isSubmitting) return;
       const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
@@ -664,45 +504,29 @@
       if (key === 'f12' || ((e.ctrlKey || e.metaKey) && e.shiftKey && ['i', 'j', 'c'].includes(key))) { e.preventDefault(); return; }
       const k = e.key.toUpperCase();
       if (['A', 'B', 'C', 'D'].includes(k)) { const input = document.querySelector(`input[name="opt"][value="${k}"]`); if (input) input.checked = true; selectAns(k); }
-      else if (e.key === 'ArrowRight') nextQ();
-      else if (e.key === 'ArrowLeft') prevQ();
+      else if (e.key === 'ArrowRight') nextQ(); else if (e.key === 'ArrowLeft') prevQ();
     });
 
     function buildReceiptCode(payload) {
       const raw = `${payload.name}|${payload.grade}${payload.section}|${payload.subject}|${payload.score}/${payload.total}|${payload.submittedAt}`;
-      let hash = 0;
-      for (let i = 0; i < raw.length; i++) { hash = ((hash << 5) - hash) + raw.charCodeAt(i); hash |= 0; }
+      let hash = 0; for (let i = 0; i < raw.length; i++) { hash = ((hash << 5) - hash) + raw.charCodeAt(i); hash |= 0; }
       return `STS-${Math.abs(hash).toString(36).toUpperCase()}-${payload.score}of${payload.total}`;
     }
 
     function submitExam(reason = 'manual') {
-      if (isSubmitting) return;
-      const t = I18N[getAdminLang()] || I18N.om;
-      isSubmitting = true; examActive = false; clearInterval(timerId);
-      document.body.classList.remove('exam-running');
-
-      let score = 0;
-      questions.forEach((q, i) => { if (q.ans && answers[i] && answers[i].toUpperCase() === String(q.ans).toUpperCase()) score++; });
-      const submittedAt = new Date().toISOString();
-      const subj = selectedSubject || student.subject || '';
+      if (isSubmitting) return; const t = I18N[getAdminLang()] || I18N.om; isSubmitting = true; examActive = false;
+      clearInterval(timerId); document.body.classList.remove('exam-running');
+      let score = 0; questions.forEach((q, i) => { if (q.ans && answers[i] && answers[i].toUpperCase() === String(q.ans).toUpperCase()) score++; });
+      const submittedAt = new Date().toISOString(); const subj = selectedSubject || student.subject || '';
       const receipt = buildReceiptCode({ name: student.name, grade: student.grade, section: student.section, subject: subj, score, total: questions.length, submittedAt });
-
       const raw = loadStore();
       raw.results.push({ name: student.name, grade: student.grade, section: student.section, subject: subj || raw.currentSubject || '', score, total: questions.length, reason, warnings, receipt, date: new Date().toLocaleString() });
       localStorage.setItem(KEY, JSON.stringify(raw));
-
       const attempts = loadAttempts();
       if (currentAttemptKey) { attempts[currentAttemptKey] = { status: 'submitted', submittedAt, score, total: questions.length, receipt }; saveAttempts(attempts); }
       localStorage.removeItem(DRAFT_KEY);
-
       if (syncChannel) { try { syncChannel.postMessage({ type: 'exam_submitted', student, score, total: questions.length, receipt }); } catch (_) {} }
-      try {
-        if (getFullscreenElement()) {
-          if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
-          else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
-        }
-      } catch (_) {}
-
+      try { if (getFullscreenElement()) { if (document.exitFullscreen) document.exitFullscreen().catch(() => {}); else if (document.webkitExitFullscreen) document.webkitExitFullscreen(); } } catch (_) {}
       document.getElementById('examCard').classList.add('hidden');
       document.getElementById('resultCard').classList.remove('hidden');
       document.getElementById('resSummary').innerText = `${student.name} (${student.grade}${student.section}) — ${t.scoreLabel}: ${score} / ${questions.length}`;
@@ -711,11 +535,8 @@
 
     window.addEventListener('storage', (e) => {
       if (e.key === LANG_KEY && e.newValue) applyLanguage(e.newValue);
-      else if (e.key === KEY && e.newValue) {
-        try { const d = JSON.parse(e.newValue); refreshAllowedSubjects(d); if (d && d.lang) applyLanguage(d.lang); } catch (_) {}
-      }
+      else if (e.key === KEY && e.newValue) { try { const d = JSON.parse(e.newValue); refreshAllowedSubjects(d); if (d && d.lang) applyLanguage(d.lang); } catch (_) {} }
     });
-
     if (syncChannel) {
       syncChannel.onmessage = async (ev) => {
         if (!ev.data) return;
@@ -724,15 +545,21 @@
       };
     }
 
-    window.addEventListener('load', () => {
+    window.addEventListener('load', async () => {
       const store = loadStore();
       applyLanguage(getAdminLang());
       refreshAllowedSubjects(store);
       checkDraftBanner();
-      fetchLatestQuestionJson().catch(() => null);
+
+      await fetchLatestQuestionJson().catch(() => null);
+
       if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.addEventListener('message', async (ev) => { if (ev.data?.type === 'REFRESH_QUESTION_JSON') await fetchLatestQuestionJson().catch(() => null); });
-        navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(reg => reg.update().catch(() => {})).catch(() => {});
+        navigator.serviceWorker.addEventListener('message', async (ev) => {
+          if (ev.data?.type === 'REFRESH_QUESTION_JSON') await fetchLatestQuestionJson().catch(() => null);
+        });
+        navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+          .then(reg => reg.update().catch(() => {}))
+          .catch(() => {});
       }
     });
   </script>
